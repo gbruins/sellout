@@ -129,13 +129,13 @@ Create a `006-product-images` branch in **each** repo before touching it. Commit
 
 ### Tests for User Story 3
 
-- [ ] T036 [P] [US3] Add strawberry-server/server/plugins/products/_tests/productImageProcessing.test.js (unit tests on `processImage`): a generated 4000×3000 JPEG with EXIF `orientation: 6` gives a `card` of exactly 1200×900 and a `thumb` of 160×160 (check with `sharp(buf).metadata()`), format `webp`, no `exif` in the metadata, and `card.length <= 300 * 1024` for a noisy synthetic image (SC-003). PNG and WebP inputs are accepted, and a `.heic`-like or random buffer is rejected with `image_unsupported_type`
+- [X] T036 [P] [US3] Add strawberry-server/server/plugins/products/_tests/productImageProcessing.test.js (unit tests on `processImage`): a generated 4000×3000 JPEG with EXIF `orientation: 6` gives a `card` of exactly 1200×900 and a `thumb` of 160×160 (check with `sharp(buf).metadata()`), format `webp`, no `exif` in the metadata, and `card.length <= 300 * 1024` for a noisy synthetic image (SC-003). PNG and WebP inputs are accepted, and a `.heic`-like or random buffer is rejected with `image_unsupported_type`
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Tune `processImage` in strawberry-server/server/plugins/products/ProductImageService.js if T036's size check fails: step card quality down 80 → 70 → 60 until it's ≤ 300 KB, and log when it falls below 70
-- [ ] T038 [P] [US3] Check selloutPizza/src/components/MenuItemCard.vue and selloutPizza/src/components/ProductImage.vue at 375px width (run the app per the `run` skill or the vite dev server). Cards with and without a picture align in the grid, there's no layout shift once the picture loads (the `aspect-4/3` box reserves space), and alt text falls back to the title (FR-011)
-- [ ] T039 [P] [US3] Add a Playwright check in selloutPizza/e2e/ (follow the existing e2e setup) that stubs `GET /services/next` with one product whose `image` 404s, and asserts the card renders with no `img[data-test=product-image]` and no broken-image icon (SC-004)
+- [X] T037 [US3] Tune `processImage` in strawberry-server/server/plugins/products/ProductImageService.js if T036's size check fails: step card quality down 80 → 70 → 60 until it's ≤ 300 KB, and log when it falls below 70
+- [X] T038 [P] [US3] Check selloutPizza/src/components/MenuItemCard.vue and selloutPizza/src/components/ProductImage.vue at 375px width (run the app per the `run` skill or the vite dev server). Cards with and without a picture align in the grid, there's no layout shift once the picture loads (the `aspect-4/3` box reserves space), and alt text falls back to the title (FR-011)
+- [X] T039 [P] [US3] Add a Playwright check in selloutPizza/e2e/ (follow the existing e2e setup) that stubs `GET /services/next` with one product whose `image` 404s, and asserts the card renders with no `img[data-test=product-image]` and no broken-image icon (SC-004)
 
 **Checkpoint**: All stories work on their own. Quickstart 7–9 pass.
 
