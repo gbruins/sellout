@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Loader2Icon, ShoppingCartIcon } from '@lucide/vue'
 import type { MenuProduct } from '@/api'
 import { usePrice } from '@/composables/usePrice'
+import ProductImage from '@/components/ProductImage.vue'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,9 @@ const emit = defineEmits<{ order: [qty: number] }>()
 const { formatPrice } = usePrice()
 
 const qty = ref(1)
+// Follows whether the picture actually rendered, so a broken one gets the text-only padding too.
+// Starts from the src so the first frame is already laid out right (no shift on mount).
+const hasImage = ref(!!props.product.image)
 const isDisabled = computed(() => props.disabled || props.unavailable)
 const clampedQty = computed(() => Math.min(Math.max(qty.value, 1), props.maxQty))
 
@@ -37,15 +41,13 @@ function order() {
 
 <template>
     <Card class="relative h-full overflow-hidden border-border pt-0" :class="{ 'card-adding': adding }" :data-adding="adding || undefined">
-        <img
-            v-if="product.image"
+        <ProductImage
+            variant="card"
             :src="product.image"
-            alt=""
-            loading="lazy"
-            data-test="product-image"
-            class="aspect-4/3 w-full object-cover"
-        >
-        <CardContent class="flex h-full flex-col" :class="{ 'pt-6': !product.image }">
+            :alt="product.image_alt || product.title"
+            @visible="hasImage = $event"
+        />
+        <CardContent class="flex h-full flex-col" :class="{ 'pt-6': !hasImage }">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <component :is="headingTag ?? 'h3'" class="font-heading text-lg font-semibold text-foreground">

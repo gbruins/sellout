@@ -52,6 +52,11 @@ services:
       # "Live updates unavailable — refreshing automatically" instead of failing outright.
       - key: SUPABASE_JWT_SECRET
         sync: false
+      # Project Settings -> API -> service_role key. Writes product images to the public Storage
+      # bucket `product-images` (create it once with `npm run ensure:image-bucket`). Server ONLY:
+      # never add this to the strawberry-admin or storefront services below.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       # Restricted app role (NOT postgres) — RLS is silently bypassed by the owner/superuser
       # connection otherwise (research.md #3 addendum). Same role name as local dev's.
       #

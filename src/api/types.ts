@@ -20,7 +20,9 @@ export interface MenuProduct {
     title: string
     description: string | null
     base_price: number | null
+    // The 1200×900 card picture, and the owner's alt text for it (missing means use the title)
     image?: string | null
+    image_alt?: string | null
     // Counts toward the service's max_per_order and stock (true for pizzas). Missing means limited.
     limited?: boolean
     // The product type's value and name; the menu is shown in one section per type
@@ -68,7 +70,8 @@ export interface CartLineData {
     id: string
     qty: number
     price_subtotal: number
-    product: { id: string, title: string, base_price: number | null }
+    // image_thumb is a 160×160 picture for the cart line, missing when the product has none
+    product: { id: string, title: string, base_price: number | null, image_thumb?: string | null, image_alt?: string | null }
 }
 
 export interface Cart {

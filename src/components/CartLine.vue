@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { MinusIcon, PlusIcon } from '@lucide/vue'
 import { useCartStore, type CartLineData } from '@/stores/cart'
 import { usePrice } from '@/composables/usePrice'
+import ProductImage from '@/components/ProductImage.vue'
 
 const props = defineProps<{ line: CartLineData, highlight?: boolean }>()
 
@@ -13,6 +14,9 @@ const { t } = useI18n()
 const { formatPrice } = usePrice()
 
 const title = computed(() => props.line.product.title)
+// Lines without a picture keep the two-column layout, with no empty box (spec FR-012).
+// Starts from the src so the first frame is already laid out right (no shift on mount).
+const hasThumb = ref(!!props.line.product.image_thumb)
 
 // Removing is one tap, so it's undoable: Undo orders the same pizza and quantity again
 async function remove() {
@@ -32,7 +36,20 @@ const stepButton = 'flex size-11 items-center justify-center rounded-md border b
 </script>
 
 <template>
-    <li data-test="cart-line" :class="['grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-l-2 px-3 py-4', highlight ? 'border-destructive bg-destructive/5' : 'border-transparent']">
+    <li
+        data-test="cart-line"
+        :class="[
+            'grid items-center gap-3 border-l-2 px-3 py-4',
+            hasThumb ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]',
+            highlight ? 'border-destructive bg-destructive/5' : 'border-transparent',
+        ]"
+    >
+        <ProductImage
+            variant="thumb"
+            :src="line.product.image_thumb"
+            :alt="line.product.image_alt || title"
+            @visible="hasThumb = $event"
+        />
         <div class="min-w-0">
             <h3 class="truncate font-heading text-base font-semibold text-foreground">{{ title }}</h3>
             <p class="mt-1 text-xs text-muted-foreground">
