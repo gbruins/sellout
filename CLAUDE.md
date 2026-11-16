@@ -12,6 +12,7 @@ Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/or
 - **i18n**: every UI string lives in `src/locales/en-US.ts` and is rendered with `$t()` in templates. Stores never hold English text — errors are `{ key, params, plural }` (`src/utils/cartErrors.ts`) translated by the component. `src/test/setup.ts` installs i18n for all component tests.
 - **Prices** are cents from the API and are shown without a currency symbol everywhere, via `usePrice().formatPrice` (the i18n `price` number format).
 - **App-level state**: `DefaultLayout` owns the live service status (`useLiveServiceStatus`) and the initial cart load, so pages must not load/connect the service store themselves.
+- **Product pictures** always render through `src/components/ProductImage.vue` (`variant` `card` = menu `image`, `thumb` = cart `image_thumb`), never a raw `<img>`. It renders nothing when the URL is missing or fails to load, and emits `visible` so the parent can change its layout. Parents start their layout flag from whether a URL exists, so the first frame doesn't shift. Alt text is `image_alt || title`. Pictures are uploaded and resized server-side (`specs/006-product-images`), and this app only reads URLs.
 
 ## Order model
 

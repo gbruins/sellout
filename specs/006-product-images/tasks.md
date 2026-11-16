@@ -143,12 +143,13 @@ Create a `006-product-images` branch in **each** repo before touching it. Commit
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Update strawberry-server/CLAUDE.md: product images are written only via `PUT/DELETE /product/image` → `ProductImageService` → Supabase Storage bucket `product-images` (public, server-only writes with `SUPABASE_SERVICE_ROLE_KEY`). Path `{tenant_id}/{product_id}/`. `image`/`image_thumb` aren't writable through `PUT /product`
-- [ ] T041 [P] Update selloutPizza/CLAUDE.md conventions: product pictures render through `ProductImage.vue` (handles missing and broken), never a raw `<img>`
-- [ ] T042 [P] Add the bucket-setup step and the new secret to the deploy notes (strawberry-server/README.md): run `npm run ensure:image-bucket` once per environment before deploying the server
+- [X] T040 [P] Update strawberry-server/CLAUDE.md: product images are written only via `PUT/DELETE /product/image` → `ProductImageService` → Supabase Storage bucket `product-images` (public, server-only writes with `SUPABASE_SERVICE_ROLE_KEY`). Path `{tenant_id}/{product_id}/`. `image`/`image_thumb` aren't writable through `PUT /product`
+- [X] T041 [P] Update selloutPizza/CLAUDE.md conventions: product pictures render through `ProductImage.vue` (handles missing and broken), never a raw `<img>`
+- [X] T042 [P] Add the bucket-setup step and the new secret to the deploy notes (strawberry-server/README.md): run `npm run ensure:image-bucket` once per environment before deploying the server
 - [ ] T043 Run all suites and confirm they're green: `npm test` (strawberry-server), `npm run test:unit` (strawberry-admin), `npm run test:unit` (selloutPizza). Then walk through quickstart.md scenarios 1–10 against local apps
-- [ ] T044 Isolation sweep (SC-005): grep all three repos to confirm `SUPABASE_SERVICE_ROLE_KEY` appears only in strawberry-server code, strawberry-server/.env.example and the server service in selloutPizza/render.yaml. Confirm with a manual request that `apiKey` auth gets 401 on both image routes
-- [ ] T045 Commit per repo on `006-product-images` (staging only this feature's files, not the pre-existing uncommitted changes), with the spec docs committed in selloutPizza. Don't push
+  - *2026-11-15*: All suites pass (server 104, admin 40, storefront 128 unit + 3 e2e in local Chrome), and quickstart 10 is covered by server tests. Quickstart 1–9 still need a live run: set `SUPABASE_SERVICE_ROLE_KEY` in strawberry-server/.env, run `npm run ensure:image-bucket`, then go through them in the admin and storefront.
+- [X] T044 Isolation sweep (SC-005): grep all three repos to confirm `SUPABASE_SERVICE_ROLE_KEY` appears only in strawberry-server code, strawberry-server/.env.example and the server service in selloutPizza/render.yaml. Confirm with a manual request that `apiKey` auth gets 401 on both image routes
+- [X] T045 Commit per repo on `006-product-images` (staging only this feature's files, not the pre-existing uncommitted changes), with the spec docs committed in selloutPizza. Don't push
 
 ---
 
