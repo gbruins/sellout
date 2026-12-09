@@ -13,6 +13,8 @@ export interface ServiceWindow {
     notes: string | null
     inventory_count: number
     max_per_order: number
+    // Seconds from opening until the last pizza was paid for; null until fully paid out
+    sold_out_after_seconds?: number | null
 }
 
 export interface MenuProduct {
@@ -59,6 +61,15 @@ export interface ServiceState {
     remaining?: number
     menu?: ServiceMenu | null
     next_service: ServiceWindow | null
+    // The pizza paid for most often in the current service, for the "Most claimed" badge
+    most_claimed_product_id?: string | null
+}
+
+// One row of the "Fastest sellouts" leaderboard (GET /services/sellouts)
+export interface SelloutEntry {
+    service_id: string
+    start_at: string
+    sold_out_after_seconds: number
 }
 
 export interface RealtimeToken {

@@ -40,7 +40,7 @@ const total = computed(() => formatPrice(cart.cart?.grand_total))
             v-else
             type="button"
             data-test="pay"
-            class="mt-6 h-12 w-full bg-primary text-base text-primary-foreground hover:bg-primary/90"
+            class="mt-6 h-13 w-full rounded-2xl bg-primary text-base font-extrabold text-primary-foreground hover:bg-primary/90"
             :disabled="!!cart.busy || payDisabled"
             @click="cart.pay()"
         >

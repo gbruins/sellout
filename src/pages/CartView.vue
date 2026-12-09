@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useServiceStore } from '@/stores/service'
+import { useOrderLimits } from '@/composables/useOrderLimits'
 import CartLine from '@/components/CartLine.vue'
 import CartSummary from '@/components/CartSummary.vue'
 import InlineAlert from '@/components/InlineAlert.vue'
@@ -22,9 +23,12 @@ onMounted(async () => {
     }
 })
 
-// Paying and editing need an open shop with pizzas left
+const { pizzaCount } = useOrderLimits()
+
+// Paying needs an open shop, and pizzas left when the order has pizzas (other items can still
+// be ordered once the pizzas sell out — the server allows that too)
 const closedReason = computed(() => {
-    if(service.status === 'sold_out') return 'errors.soldOut'
+    if(service.status === 'sold_out' && pizzaCount.value > 0) return 'errors.soldOut'
     if(service.status === 'upcoming' || service.status === 'none') return 'errors.notOpen'
     return null
 })

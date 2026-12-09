@@ -9,7 +9,7 @@ export default {
 
     titles: {
         home: 'Order pizza for pickup',
-        cart: 'Your cart',
+        cart: 'Your order',
         orderComplete: 'Your order',
         about: 'About',
         unsubscribe: 'Unsubscribe',
@@ -32,6 +32,8 @@ export default {
 
     status: {
         open: 'Open now',
+        live: 'Live',
+        lastCall: 'Last call',
         soldOut: 'Sold out',
         closed: 'Closed',
         checking: 'Checking…',
@@ -41,13 +43,53 @@ export default {
         stale: "We couldn't load the latest service info. What you see may be out of date.",
     },
 
+    // The home page hero. Each title has a {highlight} word drawn in the phase's accent color.
     hero: {
-        eyebrow: 'Open now',
-        title: 'Accepting orders',
+        title: {
+            open: 'Accepting {highlight}',
+            lastCall: 'Last {highlight}',
+            soldOut: 'Sold {highlight}',
+        },
+        highlight: {
+            open: 'orders',
+            lastCall: 'call',
+            soldOut: 'out',
+        },
+        closesAt: 'Closes {time}',
         openUntil: 'Open until {time}, or until we sell out.',
-        remaining: 'Pizzas remaining',
+        lastCallUntil: 'Only {n} left. Open until {time}, or until we sell out.',
+        soldOut: 'Every pizza is claimed for tonight.',
+        nextService: 'Next drop: {date}, {times}.',
+    },
+
+    countdown: {
+        heading: "Tonight's batch",
+        ofTotal: 'of {n} left',
+        allClaimed: 'all claimed',
         remainingSr: '{n} pizza remaining | {n} pizzas remaining',
-        reserve: 'Order now to reserve yours',
+        soldOutSr: 'Sold out',
+        label: {
+            open: 'Order now to reserve yours',
+            lastCall: 'Almost gone!',
+            soldOut: 'Sold out for tonight',
+        },
+    },
+
+    steps: {
+        label: 'How tonight works',
+        claim: 'Claim up to {n}',
+        claimAny: 'Claim yours',
+        pay: 'Pay online',
+        grab: 'Grab it hot',
+    },
+
+    sellouts: {
+        title: 'Fastest sellouts',
+        caption: 'Sold out in',
+        tonight: 'Tonight',
+        live: 'Live',
+        final: 'Final',
+        rankLabel: 'Rank {n}',
     },
 
     pickup: {
@@ -61,23 +103,33 @@ export default {
         title: 'Menu',
         maxPerOrder: 'Max {n} pizza per order | Max {n} pizza per order | Max {n} pizzas per order',
         unavailable: 'Menu not available yet.',
-        order: 'Order',
-        orderItem: 'Order {title}',
+        addToOrder: 'Add to order',
+        addItem: 'Add {title} to your order',
         adding: 'Adding…',
+        orderFull: 'Order full',
+        orderFullItem: 'Your order has the most pizzas allowed',
+        soldOut: 'Sold out',
+        soldOutItem: 'Pizza is sold out for tonight',
         outOfStock: 'Out of stock',
         outOfStockItem: '{title} is out of stock',
-        quantityFor: 'Quantity of {title}',
-        added: '{title} added to your cart | {title} added to your cart | {n} × {title} added to your cart',
-        viewCart: 'View cart',
+        mostClaimed: 'Most claimed tonight',
+        added: '{title} added to your order | {title} added to your order | {n} × {title} added to your order',
+        viewOrder: 'View order',
     },
 
-    cartBar: {
-        label: 'View cart',
-        count: '· {n} pizza | · {n} pizza | · {n} pizzas',
-    },
-
-    cartIndicator: {
-        label: 'Cart, no pizzas | Cart, {n} pizza | Cart, {n} pizzas',
+    // The home page "Your order" panel, the header button and the phone bar. No prices here.
+    yourOrder: {
+        title: 'Your order',
+        label: 'Your order, no items | Your order, {n} item | Your order, {n} items',
+        pizza: 'Pizza',
+        upTo: 'Up to {n} per order',
+        other: 'Other items',
+        qty: '×{n}',
+        removeOne: 'Remove one {title}',
+        slots: '{n} of {max} pizzas in your order',
+        empty: 'No pizza yet. Add one before they are gone.',
+        emptySoldOut: 'Pizza is sold out for tonight.',
+        checkout: 'Checkout',
     },
 
     closed: {
@@ -100,16 +152,16 @@ export default {
     },
 
     cart: {
-        title: 'Your cart',
-        loading: 'Loading your cart…',
-        empty: 'Your cart is empty.',
-        addMore: 'Add more pizzas',
+        title: 'Your order',
+        loading: 'Loading your order…',
+        empty: 'Your order is empty.',
+        addMore: 'Add more',
         unitPrice: '{price} × {qty}',
         decrease: 'Remove one {title}',
         increase: 'Add one {title}',
         remove: 'Remove',
-        removeLabel: 'Remove {title} from cart',
-        removed: '{title} removed from your cart',
+        removeLabel: 'Remove {title} from your order',
+        removed: '{title} removed from your order',
         total: 'Total',
         pay: 'Continue to payment · {total}',
         opening: 'Opening payment…',

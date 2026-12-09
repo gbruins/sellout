@@ -10,7 +10,7 @@ const mountIndicator = () => {
     const wrapper = mount(CartIndicator, {
         global: {
             plugins: [pinia],
-            stubs: { RouterLink: true },
+            stubs: { RouterLink: { template: '<a><slot /></a>' } },
         },
     })
     return { wrapper, pinia }
@@ -48,14 +48,18 @@ describe('CartIndicator', () => {
 })
 
 describe('CartIndicator label', () => {
-    it('announces the count with a pluralized label', async () => {
+    it('announces the count with a pluralized label, and shows a count badge only when not empty', async () => {
         const { wrapper, pinia } = mountIndicator()
-        expect(wrapper.get('[data-test="cart-indicator"]').attributes('aria-label')).toBe('Cart, no pizzas')
+        useCartStore(pinia).loaded = true
+        await wrapper.vm.$nextTick()
+        expect(wrapper.get('[data-test="cart-indicator"]').attributes('aria-label')).toBe('Your order, no items')
+        expect(wrapper.find('[data-test="cart-count"]').exists()).toBe(false)
         useCartStore(pinia).cart = {
             id: 'c1', num_items: 1, price_subtotal: 2000, grand_total: 2000,
             customer_note: null, checkout_in_progress: false, cart_items: [],
         }
         await wrapper.vm.$nextTick()
-        expect(wrapper.get('[data-test="cart-indicator"]').attributes('aria-label')).toBe('Cart, 1 pizza')
+        expect(wrapper.get('[data-test="cart-indicator"]').attributes('aria-label')).toBe('Your order, 1 item')
+        expect(wrapper.get('[data-test="cart-count"]').text()).toBe('1')
     })
 })

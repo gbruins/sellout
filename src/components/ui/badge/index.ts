@@ -14,6 +14,12 @@ export const badgeVariants = cva(
                 outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
                 ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
                 link: 'text-primary underline-offset-4 hover:underline',
+                // Status pills (Game Night): solid tones with dark or light text that pass 4.5:1
+                success: 'bg-success text-success-foreground',
+                live: 'bg-live text-white',
+                urgent: 'bg-urgent text-urgent-foreground',
+                subtle: 'bg-subtle text-foreground',
+                quiet: 'border-border bg-white/7 text-muted-foreground',
             },
         },
         defaultVariants: {

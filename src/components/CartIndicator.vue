@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ShoppingCartIcon } from '@lucide/vue'
+import { ShoppingBagIcon } from '@lucide/vue'
 import { useCartStore } from '@/stores/cart'
 import { useServiceStore } from '@/stores/service'
+import CountBadge from './CountBadge.vue'
 
 const cart = useCartStore()
 const service = useServiceStore()
 
-// While closed, an empty cart has nothing to show or do — but a non-empty one (including a
+// While closed, an empty order has nothing to show or do — but a non-empty one (including a
 // locked, mid-checkout cart) still needs a way back, regardless of service status.
 const visible = computed(() => service.status === null || service.status === 'open' || cart.count > 0)
 </script>
@@ -17,12 +18,13 @@ const visible = computed(() => service.status === null || service.status === 'op
     <RouterLink
         v-if="visible"
         to="/cart"
-        :aria-label="$t('cartIndicator.label', cart.count)"
+        :aria-label="$t('yourOrder.label', cart.count)"
         data-test="cart-indicator"
-        class="-mr-2 flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 text-foreground transition-colors hover:text-primary"
+        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary py-2.5 pr-3 pl-3.5 sm:pl-4 text-sm font-extrabold text-primary-foreground transition-colors hover:bg-primary/90"
     >
-        <ShoppingCartIcon class="size-5" aria-hidden="true" />
-        <!-- No count until the cart has loaded, rather than a misleading 0 -->
-        <span v-if="cart.loaded" data-test="cart-count" class="flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-center text-xs font-bold text-primary-foreground">{{ cart.count }}</span>
+        <ShoppingBagIcon class="size-4" aria-hidden="true" />
+        <span class="max-sm:hidden">{{ $t('yourOrder.title') }}</span>
+        <!-- No count until the order has loaded (rather than a misleading 0), and none while empty -->
+        <CountBadge v-if="cart.loaded && cart.count > 0" :count="cart.count" data-test="cart-count" />
     </RouterLink>
 </template>
