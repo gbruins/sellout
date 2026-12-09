@@ -15,7 +15,8 @@ onMounted(() => cart.load())
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-background text-foreground">
+    <!-- No background here: the body paints the theme's glows (main.css) behind every page -->
+    <div class="flex min-h-screen flex-col text-foreground">
         <AppHeader />
         <CartResetNotice />
 

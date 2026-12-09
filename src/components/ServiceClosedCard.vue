@@ -17,9 +17,9 @@ const range = computed(() => props.service ? formatShopRange(props.service.start
 
 <template>
     <section class="mx-auto w-full max-w-2xl px-4 py-10 sm:py-14" aria-labelledby="service-closed-title">
-        <Card class="border-border">
+        <Card class="rounded-[28px] border border-white/9 ring-0 shadow-[0_30px_80px_rgb(5_6_30/0.45)]">
             <CardContent class="px-6 py-8 text-center sm:px-10">
-                <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
                     {{ soldOut ? $t('closed.soldOut') : $t('closed.closed') }}
                 </p>
 

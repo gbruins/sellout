@@ -24,7 +24,7 @@ describe('PizzaList', () => {
         expect(wrapper.findAll('[data-test="order"]')).toHaveLength(2)
     })
 
-    it('emits the selected product and quantity when Order Pie is clicked', async () => {
+    it('adds one of the product per tap', async () => {
         const wrapper = mount(PizzaList, { props: { menu } })
 
         await wrapper.findAll('[data-test="order"]')[0]!.trigger('click')
@@ -33,30 +33,15 @@ describe('PizzaList', () => {
         expect(wrapper.emitted('order')?.[0]?.[1]).toBe(1)
     })
 
-    it('orders the quantity chosen in the stepper, then resets it back to 1', async () => {
-        const wrapper = mount(PizzaList, { props: { menu } })
-
-        const qtyInput = wrapper.findAll('[data-test="qty"]')[0]!
-        await qtyInput.setValue('3')
-        await qtyInput.trigger('change')
-        await qtyInput.trigger('blur')
-
-        await wrapper.findAll('[data-test="order"]')[0]!.trigger('click')
-
-        expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'p1' }, 3])
-        expect(wrapper.findAll('[data-test="qty"]')[0]!.element.getAttribute('value')).toBe('1')
-    })
-
     it('shows a message when there is no menu or it is empty', () => {
         expect(mount(PizzaList, { props: { menu: null } }).get('[data-test="no-menu"]').text()).toContain('Menu not available yet')
         expect(mount(PizzaList, { props: { menu: { ...menu, products: [] } } }).find('[data-test="no-menu"]').exists()).toBe(true)
     })
 
-    it('disables ordering and the quantity stepper when disabled', () => {
+    it('disables ordering when disabled', () => {
         const wrapper = mount(PizzaList, { props: { menu, disabled: true } })
 
         expect(wrapper.findAll('[data-test="order"]').every((b) => b.attributes('disabled') !== undefined)).toBe(true)
-        expect(wrapper.findAll('[data-test="qty"]').every((b) => b.attributes('disabled') !== undefined)).toBe(true)
     })
 
     it('tells visitors the per-order cap up front, and says nothing when it is unknown', () => {
@@ -65,27 +50,6 @@ describe('PizzaList', () => {
         expect(mount(PizzaList, { props: { menu, maxPerOrder: 1 } }).text()).toContain('Max 1 pizza per order')
 
         expect(mount(PizzaList, { props: { menu } }).text()).not.toContain('per order')
-    })
-
-    it('caps the stepper at the per-order limit, not just the default ceiling', async () => {
-        const wrapper = mount(PizzaList, { props: { menu, maxPerOrder: 2, remaining: 20 } })
-
-        const qtyInput = wrapper.findAll('[data-test="qty"]')[0]!
-        await qtyInput.setValue('5')
-        await qtyInput.trigger('change')
-        await qtyInput.trigger('blur')
-
-        await wrapper.findAll('[data-test="order"]')[0]!.trigger('click')
-
-        expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'p1' }, 2])
-    })
-
-    it('caps the stepper at what is actually left, when that is tighter than the per-order limit', async () => {
-        const wrapper = mount(PizzaList, { props: { menu, maxPerOrder: 4, remaining: 1 } })
-
-        await wrapper.findAll('[data-test="order"]')[0]!.trigger('click')
-
-        expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'p1' }, 1])
     })
 
     describe('only pizzas (limited products) are capped', () => {
@@ -97,36 +61,32 @@ describe('PizzaList', () => {
             ],
         }
 
-        async function orderQty(wrapper: ReturnType<typeof mount>, index: number, qty: string) {
-            const qtyInput = wrapper.findAll('[data-test="qty"]')[index]!
-            await qtyInput.setValue(qty)
-            await qtyInput.trigger('change')
-            await qtyInput.trigger('blur')
-            await wrapper.findAll('[data-test="order"]')[index]!.trigger('click')
-        }
+        it('says "Order full" on pizzas once the order holds the most pizzas allowed, but not on other items', async () => {
+            const wrapper = mount(PizzaList, { props: { menu: mixed, pizzaFull: true } })
+            const [pizza, soda] = wrapper.findAll('[data-test="order"]')
 
-        it('lets a non-pizza product go past max_per_order and what is left', async () => {
-            const wrapper = mount(PizzaList, { props: { menu: mixed, maxPerOrder: 2, remaining: 1 } })
+            expect(pizza!.attributes('disabled')).toBeDefined()
+            expect(pizza!.text()).toBe('Order full')
+            expect(pizza!.attributes('aria-label')).toBe('Your order has the most pizzas allowed')
 
-            await orderQty(wrapper, 1, '6')
-
-            expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'd1' }, 6])
+            expect(soda!.attributes('disabled')).toBeUndefined()
+            await soda!.trigger('click')
+            expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'd1' }, 1])
         })
 
-        it('still caps a pizza on the same menu', async () => {
-            const wrapper = mount(PizzaList, { props: { menu: mixed, maxPerOrder: 2, remaining: 20 } })
+        it('says "Sold out" on pizzas only when tonight is sold out', () => {
+            const wrapper = mount(PizzaList, { props: { menu: mixed, soldOut: true } })
+            const [pizza, soda] = wrapper.findAll('[data-test="order"]')
 
-            await orderQty(wrapper, 0, '6')
-
-            expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'p1' }, 2])
+            expect(pizza!.text()).toBe('Sold out')
+            expect(pizza!.attributes('disabled')).toBeDefined()
+            expect(soda!.attributes('disabled')).toBeUndefined()
         })
 
-        it('caps a product without the flag, as an older server would send', async () => {
-            const wrapper = mount(PizzaList, { props: { menu, maxPerOrder: 2, remaining: 20 } })
+        it('caps a product without the flag, as an older server would send', () => {
+            const wrapper = mount(PizzaList, { props: { menu, pizzaFull: true } })
 
-            await orderQty(wrapper, 1, '6')
-
-            expect(wrapper.emitted('order')?.[0]).toMatchObject([{ id: 'p2' }, 2])
+            expect(wrapper.findAll('[data-test="order"]').every((b) => b.attributes('disabled') !== undefined)).toBe(true)
         })
 
         it('hides the per-order note when no product on the menu is limited', () => {
@@ -146,7 +106,6 @@ describe('PizzaList', () => {
         const [soldOut, inStock] = wrapper.findAll('[data-test="order"]')
         expect(soldOut!.attributes('disabled')).toBeDefined()
         expect(soldOut!.attributes('aria-label')).toBe('Margherita is out of stock')
-        expect(wrapper.findAll('[data-test="qty"]')[0]!.attributes('disabled')).toBeDefined()
 
         // The other card is unaffected
         expect(inStock!.attributes('disabled')).toBeUndefined()
@@ -193,18 +152,25 @@ describe('PizzaList', () => {
         })
     })
 
-    it('names the pizza on each order button and quantity field for screen readers', () => {
+    it('names the product on each add button for screen readers', () => {
         const wrapper = mount(PizzaList, { props: { menu } })
 
-        expect(wrapper.findAll('[data-test="order"]').map((b) => b.attributes('aria-label'))).toEqual(['Order Margherita', 'Order Pepperoni'])
-        expect(wrapper.findAll('[data-test="qty"]')[0]!.attributes('aria-label')).toBe('Quantity of Margherita')
+        expect(wrapper.findAll('[data-test="order"]').map((b) => b.attributes('aria-label'))).toEqual(['Add Margherita to your order', 'Add Pepperoni to your order'])
+    })
+
+    it('marks the most claimed product', () => {
+        const wrapper = mount(PizzaList, { props: { menu, highlightId: 'p2' } })
+
+        const badges = wrapper.findAll('[data-test="most-claimed"]')
+        expect(badges).toHaveLength(1)
+        expect(wrapper.findAll('li')[1]!.find('[data-test="most-claimed"]').exists()).toBe(true)
     })
 
     it('shows progress only on the card being added', () => {
         const wrapper = mount(PizzaList, { props: { menu, disabled: true, addingId: 'p2' } })
 
         const buttons = wrapper.findAll('[data-test="order"]')
-        expect(buttons[0]!.text()).toBe('Order')
+        expect(buttons[0]!.text()).toBe('Add to order')
         expect(buttons[1]!.text()).toBe('Adding…')
 
         // The card being added gets the animated border; the others don't

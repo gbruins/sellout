@@ -36,7 +36,7 @@ describe('DefaultLayout', () => {
         await flushPromises()
 
         expect(getNext).toHaveBeenCalledTimes(1)
-        expect(wrapper.get('[data-test="store-badge"]').text()).toBe('Open now')
+        expect(wrapper.get('[data-test="store-badge"]').text()).toBe('Live')
         wrapper.unmount()
     })
 })

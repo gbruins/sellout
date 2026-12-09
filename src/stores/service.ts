@@ -29,6 +29,8 @@ export const useServiceStore = defineStore('service', () => {
     const menu = ref<ServiceMenu | null>(null)
     const nextService = ref<ServiceWindow | null>(null)
     const shop = ref<Shop | null>(null)
+    // The pizza ordered most so far this service ("Most claimed tonight"), when known
+    const mostClaimedProductId = ref<string | null>(null)
     const loading = ref(false)
     const error = ref(false)
     // True while the live stream is down, so the shown data may be out of date
@@ -49,6 +51,7 @@ export const useServiceStore = defineStore('service', () => {
         menu.value = state.menu ?? null
         nextService.value = state.next_service
         shop.value = state.shop ?? null
+        mostClaimedProductId.value = state.most_claimed_product_id ?? null
     }
 
     async function load() {
@@ -239,5 +242,5 @@ export const useServiceStore = defineStore('service', () => {
         }
     }
 
-    return { stale, connect, disconnect, resume, status, timezone, shop, service, remaining, menu, nextService, loading, error, serverOffsetMs, total, now, load, retry }
+    return { stale, connect, disconnect, resume, status, timezone, shop, service, mostClaimedProductId, remaining, menu, nextService, loading, error, serverOffsetMs, total, now, load, retry }
 })

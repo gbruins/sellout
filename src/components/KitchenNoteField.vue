@@ -18,7 +18,7 @@ const saveSoon = useDebounceFn(() => cart.saveNote(), 1000)
             name="customer-note"
             data-test="note"
             rows="3"
-            class="w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground sm:text-sm"
+            class="w-full rounded-lg border border-input bg-[#0d1036] px-3 py-2 text-base text-foreground sm:text-sm"
             :maxlength="NOTE_MAX"
             aria-describedby="customer-note-status"
             @input="saveSoon"

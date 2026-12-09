@@ -13,6 +13,10 @@ const format = (value: string | Date, timeZone: string, options: Intl.DateTimeFo
 export const formatShopDate = (value: string | Date, timeZone: string = DEFAULT_SHOP_TIME_ZONE) =>
     format(value, timeZone, { weekday: 'long', month: 'long', day: 'numeric' })
 
+// Short form for compact lists, e.g. "Fri, Nov 21"
+export const formatShopShortDate = (value: string | Date, timeZone: string = DEFAULT_SHOP_TIME_ZONE) =>
+    format(value, timeZone, { weekday: 'short', month: 'short', day: 'numeric' })
+
 export const formatShopTime = (value: string | Date, timeZone: string = DEFAULT_SHOP_TIME_ZONE) =>
     format(value, timeZone, { hour: 'numeric', minute: '2-digit' })
 

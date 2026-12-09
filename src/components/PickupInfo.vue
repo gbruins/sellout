@@ -7,7 +7,7 @@ import { useServiceStore } from '@/stores/service'
 // nothing until an address exists.
 // `compact` drops the state and zip: customers of a local shop know where it is, and the
 // street and city are enough to recognise it. The directions link always uses the full address.
-const props = withDefaults(defineProps<{ tone?: 'default' | 'inverted', compact?: boolean }>(), { tone: 'default', compact: false })
+const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 
 const service = useServiceStore()
 
@@ -33,10 +33,12 @@ const phone = computed(() => service.shop?.phone ?? null)
 </script>
 
 <template>
-    <div v-if="lines.length" data-test="pickup-info" class="flex items-start gap-2 text-sm">
-        <MapPinIcon class="mt-0.5 size-4 shrink-0" :class="tone === 'inverted' ? 'text-gold' : 'text-primary'" aria-hidden="true" />
-        <div :class="tone === 'inverted' ? 'text-charcoal-foreground/80' : 'text-muted-foreground'">
-            <p class="font-semibold" :class="tone === 'inverted' ? 'text-charcoal-foreground' : 'text-foreground'">{{ $t('pickup.heading') }}</p>
+    <div v-if="lines.length" data-test="pickup-info" class="flex items-start gap-3 text-sm leading-relaxed">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/7 text-primary" aria-hidden="true">
+            <MapPinIcon class="size-5" />
+        </span>
+        <div class="text-muted-foreground">
+            <p class="font-bold text-foreground">{{ $t('pickup.heading') }}</p>
             <!-- Compact is one line where space is tight; each part stays whole, so a narrow
                  screen wraps at the comma, never mid-name. The full address stacks. -->
             <address v-if="compact" class="not-italic">
@@ -46,10 +48,10 @@ const phone = computed(() => service.shop?.phone ?? null)
                 <span v-for="line in lines" :key="line" class="block">{{ line }}</span>
             </address>
             <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                <a :href="directionsUrl" target="_blank" rel="noopener" class="font-semibold underline-offset-4 hover:underline" :class="tone === 'inverted' ? 'text-gold' : 'text-primary'">
+                <a :href="directionsUrl" target="_blank" rel="noopener" class="font-bold text-primary underline-offset-4 hover:underline">
                     {{ $t('pickup.directions') }}
                 </a>
-                <a v-if="phone" :href="`tel:${phone}`" class="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline" :class="tone === 'inverted' ? 'text-gold' : 'text-primary'">
+                <a v-if="phone" :href="`tel:${phone}`" class="inline-flex items-center gap-1 font-bold text-primary underline-offset-4 hover:underline">
                     <PhoneIcon class="size-3.5" aria-hidden="true" />
                     {{ $t('pickup.call', { phone }) }}
                 </a>

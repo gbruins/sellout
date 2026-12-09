@@ -1,6 +1,6 @@
 import { del, get, post, put } from './client'
 import { clearCartCredentials, getCartCredentials, saveCartCredentials } from './cartCredentials'
-import type { CancelCheckoutResult, Cart, CreatedCart, OrderConfirmation, RealtimeToken, ServiceState } from './types'
+import type { CancelCheckoutResult, Cart, CreatedCart, OrderConfirmation, RealtimeToken, SelloutEntry, ServiceState } from './types'
 
 const cartId = () => getCartCredentials().id
 
@@ -62,6 +62,9 @@ export const api = {
 
         // Short-lived Supabase Realtime token for the live-updates subscription
         getRealtimeToken: async () => (await post<RealtimeToken>('services/next/realtime-token')).data,
+
+        // The fastest sell-outs, fastest first (the storefront's leaderboard)
+        getSellouts: async () => (await get<SelloutEntry[]>('services/sellouts')).data,
     },
 
     subscribe: {

@@ -1,38 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
 import { MinusIcon, PlusIcon } from '@lucide/vue'
 import { useCartStore, type CartLineData } from '@/stores/cart'
 import { usePrice } from '@/composables/usePrice'
+import { useCartLineActions } from '@/composables/useCartLineActions'
 import ProductImage from '@/components/ProductImage.vue'
 
 const props = defineProps<{ line: CartLineData, highlight?: boolean }>()
 
 const cart = useCartStore()
-const { t } = useI18n()
 const { formatPrice } = usePrice()
+const { remove, minus, plus } = useCartLineActions(() => props.line)
 
 const title = computed(() => props.line.product.title)
 // Lines without a picture keep the two-column layout, with no empty box (spec FR-012).
 // Starts from the src so the first frame is already laid out right (no shift on mount).
 const hasThumb = ref(!!props.line.product.image_thumb)
 
-// Removing is one tap, so it's undoable: Undo orders the same pizza and quantity again
-async function remove() {
-    const { product, qty } = props.line
-    if(await cart.remove(props.line.id)) {
-        toast(t('cart.removed', { title: product.title }), {
-            action: { label: t('common.undo'), onClick: () => cart.addPizza(product, qty) },
-        })
-    }
-}
-
-// Minus at 1 removes the line; the server decides every resulting quantity
-const minus = () => props.line.qty <= 1 ? remove() : cart.setQty(props.line.id, props.line.qty - 1)
-const plus = () => cart.setQty(props.line.id, props.line.qty + 1)
-
-const stepButton = 'flex size-11 items-center justify-center rounded-md border border-border text-foreground hover:border-primary hover:text-primary disabled:opacity-40'
+const stepButton = 'flex size-11 items-center justify-center rounded-lg border border-border text-foreground hover:border-primary hover:text-primary disabled:opacity-40'
 </script>
 
 <template>

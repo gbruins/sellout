@@ -2,18 +2,23 @@
 @import "tw-animate-css";
 @import "vue-sonner/style.css";
 
-/* The storefront is light-only: `dark:` classes in the UI kit only apply under a .dark ancestor, which is never set */
+/* The storefront has one (dark) look: `dark:` classes in the UI kit only apply under a .dark ancestor, which is never set */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: 'Playfair Display', ui-serif, Georgia, serif;
-    --color-charcoal: var(--charcoal);
-    --color-charcoal-foreground: var(--charcoal-foreground);
-    --color-sage: var(--sage);
-    --color-sage-soft: var(--sage-soft);
-    --color-sage-foreground: var(--sage-foreground);
-    --color-gold: var(--gold);
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Display face for headings, prices and big numbers */
+    --font-heading: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --color-panel: var(--panel);
+    --color-track: var(--track);
+    --color-subtle: var(--subtle);
+    --color-heading-soft: var(--heading-soft);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-live: var(--live);
+    --color-urgent: var(--urgent);
+    --color-urgent-soft: var(--urgent-soft);
+    --color-urgent-foreground: var(--urgent-foreground);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -42,36 +47,41 @@
 }
 
 :root {
-    --radius: 0.5rem;
+    --radius: 0.875rem;
 
-    /* Warm cream/rust palette (design pass, reference: "Forno & Lievito") */
-    --background: #fbf7f0;
-    --foreground: #241f1a;
-    --card: #ffffff;
-    --card-foreground: #241f1a;
-    --popover: #ffffff;
-    --popover-foreground: #241f1a;
-    --primary: #a8472e;
-    --primary-foreground: #fbf7f0;
-    --secondary: #f1ebe0;
-    --secondary-foreground: #241f1a;
-    --muted: #f3eee5;
-    --muted-foreground: #78685a;
-    --accent: #f1ebe0;
-    --accent-foreground: #a8472e;
-    --destructive: #b3261e;
-    --border: #e7e1d5;
-    --input: #e7e1d5;
-    --ring: #a8472e;
+    /* "Game Night" palette: deep indigo ground, yellow for actions, teal for good news,
+       pink for live/urgent. Text colors are chosen to pass 4.5:1 on their grounds. */
+    --background: #12153a;
+    --foreground: #ffffff;
+    --card: rgb(34 40 97 / 0.82);
+    --card-foreground: #ffffff;
+    --popover: #222861;
+    --popover-foreground: #ffffff;
+    --primary: #ffc93c;
+    --primary-foreground: #1b1640;
+    --secondary: #2b3270;
+    --secondary-foreground: #ffffff;
+    --muted: #2b3270;
+    --muted-foreground: #a9b0e0;
+    --accent: #2b3270;
+    --accent-foreground: #ffc93c;
+    --destructive: #ff8a8a;
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.16);
+    --ring: #ffc93c;
 
-    /* Extra tokens for the dark hero section and the "open" status pill */
-    --charcoal: #423b3a;
-    --charcoal-foreground: #fbf7f0;
-    --sage: #6e8a64;
-    --sage-soft: #e3eadd;
-    --sage-foreground: #3f5636;
-    --gold: #f0a04b;
-
+    /* Inset panel (countdown), ring track, and the quiet indigo used for "sold out" */
+    --panel: #181d4d;
+    --track: #262c66;
+    --subtle: #3a4180;
+    /* The soft lavender of two-tone headlines */
+    --heading-soft: #b9c0f5;
+    --success: #4fe0c0;
+    --success-foreground: #08352b;
+    --live: #d42a6e;
+    --urgent: #ff5c93;
+    --urgent-soft: #ff8db3;
+    --urgent-foreground: #3d0718;
 }
 
 
@@ -81,7 +91,42 @@
     }
 
     body {
-        @apply bg-background text-foreground font-sans;
+        @apply text-foreground font-sans;
+        /* Soft glows behind every page, painted once here rather than per page */
+        background:
+            radial-gradient(900px 520px at 8% -10%, rgb(108 76 220 / 0.45), transparent 70%),
+            radial-gradient(700px 500px at 100% 30%, rgb(214 42 110 / 0.18), transparent 70%),
+            radial-gradient(800px 600px at 60% 110%, rgb(40 160 150 / 0.16), transparent 70%),
+            var(--background);
+        background-attachment: fixed;
     }
 }
 
+
+/* Shared motion. Each one is switched off for visitors who prefer reduced motion. */
+@keyframes ring-pulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgb(255 92 147 / 0.5)); }
+    50% { filter: drop-shadow(0 0 18px rgb(255 92 147 / 0.95)); }
+}
+
+@keyframes live-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+@utility animate-ring-pulse {
+    animation: ring-pulse 1.4s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        filter: drop-shadow(0 0 10px rgb(255 92 147 / 0.7));
+    }
+}
+
+@utility animate-live-blink {
+    animation: live-blink 1.2s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}

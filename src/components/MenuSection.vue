@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { MenuProduct } from '@/api'
-import type { MenuSection } from '@/utils/menuSections'
+import { isLimited, type MenuSection } from '@/utils/menuSections'
+import { Badge } from '@/components/ui/badge'
 import MenuItemCard from './MenuItemCard.vue'
 
 // One product type's part of the menu: an optional heading (with the per-order note when the
-// section is capped) and its product cards.
+// section is capped) and its product cards. Only limited products (pizzas) feel the cap,
+// tonight's sell-out, and the "Most claimed" highlight.
 
 const props = defineProps<{
     section: MenuSection
@@ -12,25 +14,29 @@ const props = defineProps<{
     titled?: boolean
     // Shown beside the heading of a limited section
     maxPerOrder?: number
-    maxQtyFor: (product: MenuProduct) => number
     disabled?: boolean
+    // Pizzas are all claimed for tonight
+    soldOut?: boolean
+    // The order already has the most pizzas allowed
+    pizzaFull?: boolean
+    highlightId?: string | null
     addingId?: string | null
 }>()
 
-const emit = defineEmits<{ order: [product: MenuProduct, qty: number] }>()
+const emit = defineEmits<{ order: [product: MenuProduct] }>()
 
 const headingId = `menu-section-${props.section.key}`
 </script>
 
 <template>
     <section :aria-labelledby="titled && section.title ? headingId : undefined" data-test="menu-section">
-        <div v-if="titled && section.title" class="mb-4 flex items-end justify-between gap-4">
-            <h3 :id="headingId" class="text-xl font-semibold text-foreground text-gray-600" data-test="section-title">
+        <div v-if="titled && section.title" class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h3 :id="headingId" class="font-heading text-[28px] font-extrabold text-foreground" data-test="section-title">
                 {{ section.title }}
             </h3>
-            <p v-if="maxPerOrder && section.limited" data-test="max-per-order" class="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Badge v-if="maxPerOrder && section.limited" variant="quiet" data-test="max-per-order" class="h-auto px-3 py-1.5 text-xs font-bold tracking-wider uppercase">
                 {{ $t('menu.maxPerOrder', { n: maxPerOrder }, maxPerOrder) }}
-            </p>
+            </Badge>
         </div>
 
         <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -38,11 +44,13 @@ const headingId = `menu-section-${props.section.key}`
                 <MenuItemCard
                     :product="product"
                     :heading-tag="titled && section.title ? 'h4' : 'h3'"
-                    :max-qty="maxQtyFor(product)"
                     :disabled="disabled"
                     :adding="addingId === product.id"
                     :unavailable="product.available === false"
-                    @order="(qty) => emit('order', product, qty)"
+                    :sold-out="soldOut && isLimited(product)"
+                    :full="pizzaFull && isLimited(product)"
+                    :highlight="!!highlightId && highlightId === product.id"
+                    @order="emit('order', product)"
                 />
             </li>
         </ul>

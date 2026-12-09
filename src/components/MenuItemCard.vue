@@ -1,114 +1,119 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Loader2Icon, ShoppingCartIcon } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+import { Loader2Icon } from '@lucide/vue'
 import type { MenuProduct } from '@/api'
 import { usePrice } from '@/composables/usePrice'
 import ProductImage from '@/components/ProductImage.vue'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field'
 
+// One product on the menu. One tap adds one to the order; quantities are changed in the order.
 const props = defineProps<{
     product: MenuProduct
-    // The enforced ceiling for one order: the smaller of the per-order cap and what's left
-    maxQty: number
     disabled?: boolean
-    // This card's own order is in flight (others are only disabled)
+    // This card's own add is in flight (others are only disabled)
     adding?: boolean
     // Out of stock for this service: still shown, but can't be ordered
     unavailable?: boolean
+    // A pizza while every pizza is claimed for tonight
+    soldOut?: boolean
+    // A pizza while the order already has the most pizzas allowed
+    full?: boolean
+    // "Most claimed tonight"
+    highlight?: boolean
     // h4 when the card sits under a product type heading
     headingTag?: 'h3' | 'h4'
 }>()
 
-const emit = defineEmits<{ order: [qty: number] }>()
+const emit = defineEmits<{ order: [] }>()
 
+const { t } = useI18n()
 const { formatPrice } = usePrice()
 
-const qty = ref(1)
 // Follows whether the picture actually rendered, so a broken one gets the text-only padding too.
 // Starts from the src so the first frame is already laid out right (no shift on mount).
 const hasImage = ref(!!props.product.image)
-const isDisabled = computed(() => props.disabled || props.unavailable)
-const clampedQty = computed(() => Math.min(Math.max(qty.value, 1), props.maxQty))
 
-function order() {
-    emit('order', clampedQty.value)
-    qty.value = 1
-}
+// Why the button can't add right now, most specific first; null when it can
+const blocker = computed(() => {
+    if(props.unavailable) return 'unavailable'
+    if(props.soldOut) return 'soldOut'
+    if(props.full) return 'full'
+    return null
+})
+
+const isDisabled = computed(() => props.disabled || !!blocker.value)
+
+const BLOCKER_TEXT = {
+    unavailable: ['menu.outOfStock', 'menu.outOfStockItem'],
+    soldOut: ['menu.soldOut', 'menu.soldOutItem'],
+    full: ['menu.orderFull', 'menu.orderFullItem'],
+} as const
+
+const label = computed(() => (blocker.value ? t(BLOCKER_TEXT[blocker.value][0]) : t('menu.addToOrder')))
+const ariaLabel = computed(() => (blocker.value
+    ? t(BLOCKER_TEXT[blocker.value][1], { title: props.product.title })
+    : t('menu.addItem', { title: props.product.title })))
 </script>
 
 <template>
-    <Card class="relative h-full overflow-hidden border-border pt-0" :class="{ 'card-adding': adding }" :data-adding="adding || undefined">
+    <Card
+        class="relative h-full gap-0 overflow-hidden rounded-[22px] border border-white/9 py-0 ring-0"
+        :class="{ 'card-adding': adding, 'border-success/45': highlight }"
+        :data-adding="adding || undefined"
+    >
         <ProductImage
             variant="card"
             :src="product.image"
             :alt="product.image_alt || product.title"
             @visible="hasImage = $event"
         />
-        <CardContent class="flex h-full flex-col" :class="{ 'pt-6': !hasImage }">
-            <div class="flex items-start justify-between gap-3">
+        <Badge v-if="highlight" variant="success" data-test="most-claimed" class="absolute top-3.5 left-3.5 h-auto px-2.5 py-1 text-xs font-extrabold">
+            {{ $t('menu.mostClaimed') }}
+        </Badge>
+
+        <CardContent class="flex flex-1 flex-col gap-2.5 px-5 pt-4.5 pb-5" :class="{ 'pt-12': !hasImage && highlight, 'pt-6': !hasImage && !highlight }">
+            <div class="flex items-baseline justify-between gap-3">
                 <div>
-                    <component :is="headingTag ?? 'h3'" class="font-heading text-lg font-semibold text-foreground">
+                    <component :is="headingTag ?? 'h3'" class="text-[19px] font-bold text-foreground">
                         {{ product.title }}
                     </component>
                     <Badge v-if="unavailable" variant="destructive" class="mt-1" data-test="out-of-stock">
                         {{ $t('menu.outOfStock') }}
                     </Badge>
                 </div>
-                <p class="shrink-0 font-heading text-lg font-semibold text-primary" data-test="price">{{ formatPrice(product.base_price) }}</p>
+                <p class="shrink-0 font-heading text-xl font-extrabold text-primary" data-test="price">{{ formatPrice(product.base_price) }}</p>
             </div>
 
-            <p v-if="product.description" class="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+            <p v-if="product.description" class="text-sm leading-relaxed text-muted-foreground">
                 {{ product.description }}
             </p>
 
-            <div class="mt-4 flex items-center gap-3 border-t border-border pt-4">
-                <NumberField
-                    :model-value="clampedQty"
-                    :min="1"
-                    :max="maxQty"
-                    :disabled="isDisabled"
-                    class="w-28 shrink-0"
-                    @update:model-value="(val) => { if (val) qty = val }"
-                >
-                    <NumberFieldContent>
-                        <NumberFieldDecrement :aria-label="$t('cart.decrease', { title: product.title })" />
-                        <NumberFieldInput data-test="qty" class="h-11" :aria-label="$t('menu.quantityFor', { title: product.title })" />
-                        <NumberFieldIncrement :aria-label="$t('cart.increase', { title: product.title })" />
-                    </NumberFieldContent>
-                </NumberField>
-
-                <Button
-                    type="button"
-                    data-test="order"
-                    class="h-11 flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-                    :disabled="isDisabled"
-                    :aria-busy="adding"
-                    :aria-label="unavailable ? $t('menu.outOfStockItem', { title: product.title }) : $t('menu.orderItem', { title: product.title })"
-                    @click="order"
-                >
-                    <template v-if="adding">
-                        <Loader2Icon class="size-4 animate-spin" aria-hidden="true" />
-                        {{ $t('menu.adding') }}
-                    </template>
-                    <template v-else-if="unavailable">
-                        {{ $t('menu.outOfStock') }}
-                    </template>
-                    <template v-else>
-                        {{ $t('menu.order') }}
-                        <ShoppingCartIcon class="size-4" aria-hidden="true" />
-                    </template>
-                </Button>
-            </div>
+            <Button
+                type="button"
+                data-test="order"
+                class="mt-auto h-11.5 w-full rounded-[14px] text-[15px] font-extrabold disabled:opacity-100"
+                :class="isDisabled && !adding ? 'bg-secondary text-muted-foreground' : 'bg-primary text-primary-foreground hover:bg-primary/90'"
+                :disabled="isDisabled"
+                :aria-busy="adding"
+                :aria-label="adding ? undefined : ariaLabel"
+                @click="emit('order')"
+            >
+                <template v-if="adding">
+                    <Loader2Icon class="size-4 animate-spin" aria-hidden="true" />
+                    {{ $t('menu.adding') }}
+                </template>
+                <template v-else>{{ label }}</template>
+            </Button>
         </CardContent>
     </Card>
 </template>
 
 <style scoped>
 /* While this card's order is in flight, a light travels around its edge. Drawn as an overlay
-   (a masked gradient ring) on top of the card's own 1px ring, so nothing shifts in layout. */
+   (a masked gradient ring) on top of the card's own border, so nothing shifts in layout. */
 @property --border-angle {
     syntax: '<angle>';
     inherits: false;
@@ -125,8 +130,8 @@ function order() {
     background: conic-gradient(
         from var(--border-angle),
         transparent 0deg 200deg,
-        var(--primary) 300deg,
-        var(--gold) 345deg,
+        var(--urgent) 300deg,
+        var(--primary) 345deg,
         transparent 360deg
     );
     /* Keep only the padding area: the ring */
