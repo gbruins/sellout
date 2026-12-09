@@ -15,8 +15,9 @@ describe('PizzaList', () => {
         const wrapper = mount(PizzaList, { props: { menu } })
 
         expect(wrapper.findAll('li')).toHaveLength(2)
-        // The internal menu title (e.g. "Friday Menu") is never shown to visitors — just "Menu"
-        expect(wrapper.get('#pizza-list-title').text()).toBe('Menu')
+        // No visible heading, and the internal menu title (e.g. "Friday Menu") is never shown to visitors
+        expect(wrapper.find('h2').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('Friday Menu')
         expect(wrapper.text()).toContain('Margherita')
         expect(wrapper.text()).toContain('Tomato and basil')
         expect(wrapper.findAll('[data-test="price"]').map((p) => p.text())).toEqual(['22.00', '24.50'])
@@ -187,7 +188,7 @@ describe('PizzaList', () => {
 
             expect(wrapper.find('[data-test="section-title"]').exists()).toBe(false)
             expect(wrapper.findAll('h3').map((h) => h.text())).toEqual(['Margherita', 'Pepperoni'])
-            expect(wrapper.get('#pizza-list-title').text()).toBe('Menu')
+            expect(wrapper.get('section').attributes('aria-label')).toBe('Menu')
             expect(wrapper.text()).toContain('Max 4 pizzas per order')
         })
     })

@@ -25,7 +25,7 @@ const headingId = `menu-section-${props.section.key}`
 <template>
     <section :aria-labelledby="titled && section.title ? headingId : undefined" data-test="menu-section">
         <div v-if="titled && section.title" class="mb-4 flex items-end justify-between gap-4">
-            <h3 :id="headingId" class="font-heading text-xl font-semibold text-foreground" data-test="section-title">
+            <h3 :id="headingId" class="text-xl font-semibold text-foreground text-gray-600" data-test="section-title">
                 {{ section.title }}
             </h3>
             <p v-if="maxPerOrder && section.limited" data-test="max-per-order" class="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

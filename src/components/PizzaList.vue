@@ -33,15 +33,11 @@ const headerNote = computed(() => !titled.value && !!props.maxPerOrder && sectio
 </script>
 
 <template>
-    <section class="mx-auto w-full max-w-5xl px-4 pt-6 pb-10 sm:px-6" aria-labelledby="pizza-list-title">
-        <div class="mb-6 flex items-end justify-between gap-4 border-b border-border pb-4">
-            <h2 id="pizza-list-title" class="font-heading text-2xl font-semibold text-foreground sm:text-3xl">
-                {{ $t('menu.title') }}
-            </h2>
-            <p v-if="headerNote && maxPerOrder" data-test="max-per-order" class="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {{ $t('menu.maxPerOrder', { n: maxPerOrder }, maxPerOrder) }}
-            </p>
-        </div>
+    <!-- No visible heading (the menu is self-evident), but keep the landmark named for screen readers -->
+    <section class="mx-auto w-full max-w-5xl px-4 pt-6 pb-10 sm:px-6" :aria-label="$t('menu.title')">
+        <p v-if="headerNote && maxPerOrder" data-test="max-per-order" class="mb-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {{ $t('menu.maxPerOrder', { n: maxPerOrder }, maxPerOrder) }}
+        </p>
 
         <p v-if="!sections.length" data-test="no-menu" class="rounded-lg border border-border bg-card px-3 py-8 text-center text-sm text-muted-foreground">
             {{ $t('menu.unavailable') }}
