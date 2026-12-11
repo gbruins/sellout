@@ -328,12 +328,15 @@ ever surfaces the other's data.
       Tenant B's transaction can't even see the row to compare the token against — same
       response as a nonexistent cart, per `cartAccess.js`'s own "can't be probed" comment);
       confirms the same id+token still works for Tenant A itself (not just "always rejects").
-- [ ] T024 **Not done.** A real Playwright run against Stripe test-mode checkout is a
-      meaningfully separate effort (browser automation + Stripe test-mode session handling) from
-      everything else in this phase and hasn't been started. The underlying flow it would
-      exercise (menu → cart → checkout) IS verified end-to-end at the API level via T021/T023
-      and the manual curl verification below, so this is a test-coverage gap, not a known
-      functional gap.
+- [x] T024 Real Playwright run against Stripe test-mode checkout: `e2e/stripeCheckout.spec.ts`
+      (opt-in: `E2E_STRIPE=1 E2E_PORT=5180 npx playwright test stripeCheckout --project=chromium`,
+      with strawberry-server running locally). `strawberry-server/scripts/e2eCheckoutFixture.js`
+      creates a throwaway tenant (API key, a pizza and a drink, a published menu, an open service)
+      and deletes it afterwards; the test swaps that key into the storefront's API calls. It adds a
+      pizza, pays in Stripe's embedded Checkout with 4242…, follows the return to
+      `/order/complete` and checks the pickup code, items and billing email. No `stripe listen`
+      needed: `GET /orders/confirmation` completes a paid session itself. The receipt goes to
+      Postmark's black-hole address. Passed twice in a row on 2026-12-11 (~24s).
 
 ### Implementation for User Story 2
 

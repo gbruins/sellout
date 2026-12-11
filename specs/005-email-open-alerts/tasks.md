@@ -30,11 +30,15 @@ implementable, testable, and demoable.
 
 - [x] T001 [P] Add the `postmark` npm dependency to `strawberry-server/package.json`
       (`npm install postmark`) — the official Node client for Postmark's Send/Batch Email API.
-- [ ] T002 Create a Postmark **Broadcast** message stream (research.md #1) in the Postmark
+- [x] T002 Create a Postmark **Broadcast** message stream (research.md #1) in the Postmark
       dashboard for the existing account, with ID `broadcast`, and verify a sending domain/address
       for it. Set `POSTMARK_API_KEY` in `strawberry-server/.env` for local dev if not already set
       (the var is already declared in `.env.example` but has never been read by any code until
       this feature). This is a dashboard/account action — cannot be scripted.
+      *2026-12-11*: Verified with the local key (Postmark server "Strawberry - STAGING"): the
+      `broadcast` stream exists, and a test send on it from `EMAIL_INFO` (@selloutpizza.com) to
+      Postmark's black-hole address returned 200 OK. If production's `POSTMARK_API_KEY` belongs to a
+      different Postmark server, that server needs its own `broadcast` stream.
 
 **Checkpoint**: Postmark reachable from a dev script; dependency installed
 

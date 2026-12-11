@@ -7,6 +7,10 @@ import { defineConfig, devices } from '@playwright/test'
  */
 // require('dotenv').config();
 
+// E2E_PORT picks the storefront's port, e.g. when the admin dev server already holds 5173
+// (reuseExistingServer would otherwise test whatever app answers there)
+const PORT = Number(process.env.E2E_PORT) || (process.env.CI ? 4173 : 5173)
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -34,7 +38,7 @@ export default defineConfig({
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
         actionTimeout: 0,
         /* Base URL to use in actions like `await page.goto('/')`. */
-        baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
+        baseURL: `http://localhost:${PORT}`,
 
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
@@ -103,8 +107,9 @@ export default defineConfig({
      * Use the preview server on CI for more realistic testing.
      * Playwright will re-use the local server if there is already a dev-server running.
      */
-        command: process.env.CI ? 'npm run preview' : 'npm run dev',
-        port: process.env.CI ? 4173 : 5173,
+        // --strictPort: fail rather than drift to another port the tests aren't pointed at
+        command: `${process.env.CI ? 'npm run preview' : 'npm run dev'} -- --port ${PORT} --strictPort`,
+        port: PORT,
         reuseExistingServer: !process.env.CI,
     },
 })
