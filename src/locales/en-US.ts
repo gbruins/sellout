@@ -17,7 +17,6 @@ export default {
     },
 
     nav: {
-        home: 'Home',
         about: 'About',
         footer: 'Footer navigation',
         backToMenu: 'Back to the menu',
