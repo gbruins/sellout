@@ -4,6 +4,7 @@ import type { ServiceWindow } from '@/api'
 import { useServiceStore } from '@/stores/service'
 import { formatShopRange } from '@/utils/shopTime'
 import { Card, CardContent } from '@/components/ui/card'
+import HowItWorks from './HowItWorks.vue'
 import SubscribeForm from './SubscribeForm.vue'
 
 // Shown instead of the open hero: before a service starts, between services, or once the
@@ -44,5 +45,7 @@ const range = computed(() => props.service ? formatShopRange(props.service.start
                 </div>
             </CardContent>
         </Card>
+
+        <HowItWorks v-if="!soldOut" class="mt-12" :service="service" />
     </section>
 </template>

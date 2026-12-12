@@ -63,4 +63,10 @@ describe('ServiceClosedCard copy', () => {
         expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { soldOut: true }).text()).toContain("We're sold out for tonight")
         expect(mountCard(vi.fn<(value: string) => Promise<unknown>>()).text()).toContain("We're closed right now")
     })
+
+    it('explains how it works whether or not a service is scheduled', () => {
+        const next = { id: 's1', start_at: '2026-12-19T23:00:00Z', end_at: '2026-12-20T02:00:00Z', notes: null, inventory_count: 40, max_per_order: 4 }
+        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>()).find('[data-test="how-it-works"]').exists()).toBe(true)
+        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { service: next }).find('[data-test="how-it-works"]').exists()).toBe(true)
+    })
 })
