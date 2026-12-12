@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BellIcon, CreditCardIcon, FlameIcon, ShoppingBagIcon } from '@lucide/vue'
+import { BellIcon, CreditCardIcon, FlameIcon } from '@lucide/vue'
 import type { ServiceWindow } from '@/api'
 import { useServiceStore } from '@/stores/service'
+import CheckeredFlagIcon from './CheckeredFlagIcon.vue'
 import PickupInfo from './PickupInfo.vue'
 
 // "How it works" for visitors who arrive while the shop is closed: the open hero explains the
@@ -21,8 +22,8 @@ const chip = (key: string, n: number | undefined) => (n && n > 0 ? t(key, { n },
 const steps = computed<Step[]>(() => [
     { icon: BellIcon, key: props.service ? 'notifyScheduled' : 'notify', chip: null },
     { icon: CreditCardIcon, key: 'order', chip: chip('howItWorks.chips.perOrder', props.service?.max_per_order) },
-    { icon: FlameIcon, key: 'sellout', chip: chip('howItWorks.chips.batch', props.service?.inventory_count) },
-    { icon: ShoppingBagIcon, key: 'pickup', chip: null },
+    { icon: CheckeredFlagIcon, key: 'sellout', chip: chip('howItWorks.chips.batch', props.service?.inventory_count) },
+    { icon: FlameIcon, key: 'pickup', chip: null },
 ])
 </script>
 
