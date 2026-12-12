@@ -139,6 +139,39 @@ export default {
         checkBack: 'Check back soon for the next open window.',
     },
 
+    // Shown under the closed card, so new visitors know what to expect before a service opens.
+    // The chips appear only when the next service is known.
+    howItWorks: {
+        title: 'How it works',
+        intro: "We bake one small batch at a time, for pickup only. Here's how to get yours.",
+        steps: {
+            notify: {
+                title: 'Get the heads-up',
+                body: "We only open for short windows, not every day. Subscribe above and we'll email you when orders open.",
+            },
+            notifyScheduled: {
+                title: 'Get the heads-up',
+                body: "We only open for short windows. Subscribe above and we'll email you when this one starts.",
+            },
+            order: {
+                title: 'Order and pay online',
+                body: 'Pick your pizzas here and pay by card. Each order has a pizza limit, so more people get one.',
+            },
+            sellout: {
+                title: 'Beat the sellout',
+                body: 'Each batch is limited and goes first come, first served. A live counter shows how many are left.',
+            },
+            pickup: {
+                title: 'Pick it up hot',
+                body: "Pickup only, no delivery. Show your pickup code when you arrive and it's yours.",
+            },
+        },
+        chips: {
+            perOrder: 'Up to {n} per order | Up to {n} per order | Up to {n} per order',
+            batch: '{n} pizza this time | {n} pizza this time | {n} pizzas this time',
+        },
+    },
+
     subscribe: {
         prompt: "Get an email when we're next open.",
         emailLabel: 'Email address',
