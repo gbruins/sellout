@@ -1,16 +1,22 @@
 # Deferred items
 
-From spec `001-next-service-display`:
+Open:
 
-- **Order confirmation emails** (Postmark key is already in the server `.env`).
-- **Cart price snapshot drift**: closed for display (`GET /cart` returns current prices); the stored `cart_items.product` snapshot itself is still not updated.
-- **Double-payment refund path**: a second payment for an already-paid cart is only logged as "refund required".
+- **Per-IP rate limiting on Render** (spec 001 T056): `TRUSTED_PROXY_HOPS=1` resolves a rotating Render/Cloudflare proxy address, not the caller, so per-caller limits (checkout, kitchen PIN login) don't hold. Log the real `X-Forwarded-For` chain on the live server once, then set the hop count.
+- **Double payment**: a second payment for an already-paid cart is still only logged as "refund required". Admin refunds (spec 008) refund the order's own payment, not a duplicate, so refund the duplicate in the Stripe dashboard. The app ignores it, since it isn't the order's recorded payment.
+- **Cart snapshot prices**: `cart_items.product` still keeps the price from when the item was added. What was actually charged is now recorded at checkout (`cart_items.charged_unit_amount`, spec 008), and refunds use it, but the snapshot itself isn't updated.
 - **Stripe Tax**: enable and configure (`STRIPE_AUTOMATIC_TAX`).
-- **Render deploy**: `render.yaml` is ready (see the server README). Still to do: create the Blueprint, set secrets and domains, then confirm `TRUSTED_PROXY_HOPS` (default `1` is a guess) and stream buffering (T056).
-- **Environment**: set `STOREFRONT_URL` and `STRIPE_WEBHOOK_SECRET`, register the `checkout.session.completed` webhook, and point the storefront and admin `VITE_API_BASE_URL` at `https://strawberry.local:10000/api/v1`.
-- **Scaling**: the SSE hub is in-process; multi-instance needs `LISTEN/NOTIFY`.
+- **Refund webhook events** (spec 008): enable `charge.refunded`, `charge.refund.updated`, `refund.created`, `refund.updated` and `refund.failed` on the Stripe webhook endpoint (test and live), and run `npm run create-refund-template` against the production Postmark server.
+
+Done (kept for history):
+
+- Order confirmation and "order ready" emails (Postmark).
+- Render deploy of all three apps (`render.yaml`), with the webhook and environment set.
+- The SSE status stream, replaced by Supabase Realtime (see CLAUDE.md "Realtime precedent").
 
 Follow-up specs:
 
 - `002-menu-management`: built (server, admin). Fully verified.
 - `003-cart-checkout-ui`: built (server, storefront, admin note display). Verified in the browser.
+- `007-admin-dashboard`: built and deployed.
+- `008-admin-refunds`: built; see its tasks.md for the deploy steps.
