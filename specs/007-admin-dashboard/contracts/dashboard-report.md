@@ -37,7 +37,10 @@ All money values are integer **cents**, pre-tax unless the field is named `sales
     "generated_at": "2026-12-11T18:04:05.000Z",
 
     "kpis": {
-      "current":  { "revenue": 412300, "sales_tax": 37107, "orders": 151, "average_order_value": 2730,
+      // Since spec 008: revenue and sales_tax are net of refunds made in the period; refunds is the
+      // total refunded (tax included) and fully_refunded_orders counts orders whose last refund
+      // fell in the period. average_order_value stays on what customers paid.
+      "current":  { "revenue": 412300, "sales_tax": 37107, "refunds": 5400, "fully_refunded_orders": 1, "orders": 151, "average_order_value": 2730,
                     "pizzas_sold": 298, "pizzas_offered": 330, "sell_through": 0.903 },
       "previous": { "revenue": 388100, "sales_tax": 34929, "orders": 140, "average_order_value": 2772,
                     "pizzas_sold": 281, "pizzas_offered": 330, "sell_through": 0.852 } // null for "all"
