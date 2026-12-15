@@ -40,7 +40,12 @@ All money values are integer **cents**, pre-tax unless the field is named `sales
       // Since spec 008: revenue and sales_tax are net of refunds made in the period; refunds is the
       // total refunded (tax included) and fully_refunded_orders counts orders whose last refund
       // fell in the period. average_order_value stays on what customers paid.
-      "current":  { "revenue": 412300, "sales_tax": 37107, "refunds": 5400, "fully_refunded_orders": 1, "orders": 151, "average_order_value": 2730,
+      // Refunds card and refund rate (added after spec 008): gross_revenue is pre-tax before
+      // refunds; refund_count counts refunds made in the period; refunded_orders counts orders
+      // paid in the period that had any refund; refund_rate = refunded_orders / orders;
+      // revenue_refunded_share = pre-tax refunded in the period / gross_revenue (null when 0).
+      "current":  { "revenue": 412300, "gross_revenue": 417259, "sales_tax": 37107, "refunds": 5400, "refund_count": 3, "fully_refunded_orders": 1,
+                    "refunded_orders": 3, "refund_rate": 0.0199, "revenue_refunded_share": 0.0119, "orders": 151, "average_order_value": 2730,
                     "pizzas_sold": 298, "pizzas_offered": 330, "sell_through": 0.903 },
       "previous": { "revenue": 388100, "sales_tax": 34929, "orders": 140, "average_order_value": 2772,
                     "pizzas_sold": 281, "pizzas_offered": 330, "sell_through": 0.852 } // null for "all"

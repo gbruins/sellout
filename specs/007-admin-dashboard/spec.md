@@ -203,3 +203,13 @@ The owner sees the latest paid orders on the dashboard and can open any of them.
 - "Minutes after opening" is measured from the service's scheduled start. Slots are short enough to show the opening rush (for example, 5-minute slots for the first hour, then wider ones). The exact slots are a design choice for the plan.
 - The checkout funnel's history starts when checkout-attempt recording ships. Earlier carts are not reconstructed.
 - The demo seed script targets development databases only, following the existing pattern of scripts that create and remove their own test shop.
+
+## Addendum (2026-12-14): Refund figures
+
+After refunds shipped (spec 008), the owner asked for two more headline figures, shown on their own row under the five sales figures:
+
+- **Refunds**: the total refunded in the range, tax included, and the number of refunds, compared with the previous period. Refunds count in the period they were made, the same rule that already nets them out of revenue.
+- **Refund rate**: of the orders paid in the range, the share that had any refund (compared with the previous period in percentage points), and the pre-tax money refunded in the range as a share of pre-tax revenue before refunds. Both read "—" when there's nothing to divide by.
+
+Both are computed on the server (`kpis.*.refund_count`, `refunded_orders`, `refund_rate`, `revenue_refunded_share`, `gross_revenue`; see contracts/dashboard-report.md) and need no extra database round trips.
+
