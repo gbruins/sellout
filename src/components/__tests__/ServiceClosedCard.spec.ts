@@ -70,3 +70,11 @@ describe('ServiceClosedCard copy', () => {
         expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { service: next }).find('[data-test="how-it-works"]').exists()).toBe(true)
     })
 })
+
+describe('ServiceClosedCard countdown', () => {
+    it('counts down to the next service, and not when none is scheduled', () => {
+        const next = { id: 's1', start_at: new Date(Date.now() + 3600 * 1000).toISOString(), end_at: new Date(Date.now() + 4 * 3600 * 1000).toISOString(), notes: null, inventory_count: 40, max_per_order: 4 }
+        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { service: next }).find('[data-test="opening-countdown"]').text()).toContain('Opening in')
+        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>()).find('[data-test="opening-countdown"]').exists()).toBe(false)
+    })
+})

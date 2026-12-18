@@ -137,6 +137,15 @@ export default {
         nextService: 'Next service',
         noService: 'No service scheduled',
         checkBack: 'Check back soon for the next open window.',
+        openingIn: 'Opening in',
+        openingNow: 'Opening now…',
+        // Each number sits above its unit word in a tile, so these are only the unit words
+        units: {
+            days: 'day | days',
+            hours: 'hour | hours',
+            minutes: 'minute | minutes',
+            seconds: 'second | seconds',
+        },
     },
 
     // Shown under the closed card, so new visitors know what to expect before a service opens.
