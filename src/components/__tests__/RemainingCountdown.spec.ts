@@ -10,7 +10,7 @@ function mountCountdown(status: 'open' | 'sold_out' | 'upcoming', remaining: num
     service.remaining = remaining
     service.service = { id: 's', start_at: '', end_at: '', notes: null, inventory_count: 20, max_per_order: 4 }
 
-    return mount(RemainingCountdown, { global: { stubs: { SubscribeForm: { template: '<form data-test="subscribe" />' } } } })
+    return mount(RemainingCountdown, { global: { stubs: { SubscribeForm: { template: '<form data-test="subscribe" />' }, PushOptIn: { template: '<div data-test="push-opt-in" />' } } } })
 }
 
 describe('RemainingCountdown', () => {
@@ -24,6 +24,7 @@ describe('RemainingCountdown', () => {
         expect(wrapper.text()).toContain('of 20 left')
         expect(wrapper.get('[role="status"]').text()).toBe('12 pizzas remaining')
         expect(wrapper.find('[data-test="subscribe"]').exists()).toBe(false)
+        expect(wrapper.find('[data-test="push-opt-in"]').exists()).toBe(false)
     })
 
     it('switches to last call at the threshold', () => {
@@ -40,6 +41,7 @@ describe('RemainingCountdown', () => {
         expect(wrapper.text()).toContain('all claimed')
         expect(wrapper.get('[role="status"]').text()).toBe('Sold out')
         expect(wrapper.find('[data-test="subscribe"]').exists()).toBe(true)
+        expect(wrapper.find('[data-test="push-opt-in"]').exists()).toBe(true)
     })
 
     it('renders nothing when no service is running', () => {

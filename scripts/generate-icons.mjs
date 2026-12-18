@@ -1,4 +1,4 @@
-// Builds the favicon, apple-touch-icon and Open Graph share image in public/ from the brand
+// Builds the favicon, apple-touch-icon, web app manifest icons and Open Graph share image in public/ from the brand
 // mark (src/assets/sp-brandmark-light.svg, the footer logo) and the wordmark (sp-logo-white.svg).
 // Rendering goes through headless Chromium (the @playwright/test dev dependency), so no image
 // tooling is needed. Re-run after changing either SVG:  node scripts/generate-icons.mjs
@@ -33,15 +33,26 @@ ${mark(64, 46)}
 </svg>
 `
 
-// iOS adds its own rounded corners and ignores transparency, so this one is a full-bleed square
-const appleTouchSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+// The home-screen icon: a full-bleed indigo square with the page's purple glow and the mark.
+// iOS adds its own rounded corners and ignores transparency, so it is never transparent.
+// `markHeight` is the mark's height as a share of the square.
+function appIconSvg(size, markHeight) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
 <defs><radialGradient id="glow" cx="20%" cy="0%" r="90%">
 <stop offset="0" stop-color="rgb(108 76 220)" stop-opacity="0.55"/><stop offset="1" stop-color="rgb(108 76 220)" stop-opacity="0"/>
 </radialGradient></defs>
-<rect width="180" height="180" fill="${BACKGROUND}"/>
-<rect width="180" height="180" fill="url(#glow)"/>
-${mark(180, 112)}
+<rect width="${size}" height="${size}" fill="${BACKGROUND}"/>
+<rect width="${size}" height="${size}" fill="url(#glow)"/>
+${mark(size, size * markHeight)}
 </svg>`
+}
+
+const APP_MARK = 112 / 180
+// Android crops maskable icons to any shape inside a centered circle 80% of the icon wide,
+// so the mark is kept well inside it
+const MASKABLE_MARK = 0.44
+
+const appleTouchSvg = appIconSvg(180, APP_MARK)
 
 const wordmark = await asset('sp-logo-white.svg')
 
@@ -102,6 +113,11 @@ try {
     await writeFile(out('favicon.svg'), faviconSvg)
     await writeFile(out('apple-touch-icon.png'), await renderSvg(appleTouchSvg, 180))
 
+    // Web app manifest icons (public/manifest.webmanifest)
+    await writeFile(out('icon-192.png'), await renderSvg(appIconSvg(192, APP_MARK), 192))
+    await writeFile(out('icon-512.png'), await renderSvg(appIconSvg(512, APP_MARK), 512))
+    await writeFile(out('icon-maskable-512.png'), await renderSvg(appIconSvg(512, MASKABLE_MARK), 512))
+
     const icoSizes = [16, 32, 48]
     const icoPngs = await Promise.all(icoSizes.map(async (size) => ({ size, data: await renderSvg(faviconSvg, size) })))
     await writeFile(out('favicon.ico'), ico(icoPngs))
@@ -115,4 +131,4 @@ try {
     await browser.close()
 }
 
-console.log('Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png, og-image.png')
+console.log('Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png, og-image.png')

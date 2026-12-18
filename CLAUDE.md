@@ -24,6 +24,12 @@ Orders are `carts` rows on the server (see `strawberry-server/CLAUDE.md`) — `p
 
 Live store status (open/closed, pizzas remaining) uses Supabase Realtime as a "something changed, refetch" signal on `tenant_service_activity` (`src/stores/service.ts`, `src/plugins/serviceRealtime.ts`), falling back to polling `GET /services/next` when no Realtime token is available. The earlier hand-rolled SSE stream was removed. Extend this Realtime pattern (also used by the admin kitchen board) rather than adding another live-update mechanism.
 
+## PWA and push notifications
+
+Installable via `public/manifest.webmanifest` (icons built by `scripts/generate-icons.mjs`). `public/sw.js` only handles push: it has **no fetch handler and caches nothing**, on purpose (live stock must never be served stale, and a deploy can't be held back by an old worker). `src/plugins/serviceWorker.ts` registers it on every load.
+
+The opt-in is `PushOptIn.vue` (in `ServiceClosedCard`, above the email form), driven by `src/stores/push.ts`. Its `status` is one of `needsInstall` (iPhone/iPad in a Safari tab: shows Share → Add to Home Screen steps, since iOS only allows push from the home-screen app), `ready`, `subscribed`, `denied`, or `unsupported`/`unavailable` (renders nothing; `unavailable` = the server's `GET /push/public-key` is 503 because VAPID keys aren't set). The VAPID key is fetched on load, not on the tap, because Safari only shows the permission prompt when it's requested straight from the click. Browser detection lives in `src/utils/pushSupport.ts` so tests can fake any device. Sends happen from the admin's existing "Notify subscribers" action (server side).
+
 ## Deployment
 
 `render.yaml` lives in this repo's root (even though it also defines the `strawberry-admin` and `strawberry-server` Render services) — check here first when touching deployment config for any of the three apps.

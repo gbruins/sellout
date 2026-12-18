@@ -247,6 +247,23 @@ export default {
         missingBody: 'If you were charged, your receipt email has your pickup code.',
     },
 
+    push: {
+        heading: 'Get a notification when we open',
+        prompt: "We'll send an alert to this device each time we open.",
+        enable: 'Turn on notifications',
+        enabling: 'Turning on…',
+        on: "Notifications are on. We'll alert this device when we open.",
+        disable: 'Turn off',
+        denied: 'Notifications are blocked for this site. Allow them in your browser or phone settings to get opening alerts.',
+        failed: "Couldn't turn on notifications. Please try again.",
+        install: {
+            prompt: 'On iPhone, notifications work once Sellout Pizza is on your home screen:',
+            step1: 'Tap the Share button {icon} at the bottom of Safari.',
+            step2: 'Choose Add to Home Screen, then tap Add.',
+            step3: 'Open Sellout Pizza from your home screen and tap Turn on notifications.',
+            shareIcon: 'Share',
+        },
+    },
     unsubscribe: {
         working: 'Unsubscribing…',
         doneTitle: "You're unsubscribed",

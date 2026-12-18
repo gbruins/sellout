@@ -5,6 +5,7 @@ import { useServiceStore } from '@/stores/service'
 import { formatShopRange } from '@/utils/shopTime'
 import { Card, CardContent } from '@/components/ui/card'
 import HowItWorks from './HowItWorks.vue'
+import PushOptIn from './PushOptIn.vue'
 import SubscribeForm from './SubscribeForm.vue'
 
 // Shown instead of the open hero: before a service starts, between services, or once the
@@ -40,7 +41,10 @@ const range = computed(() => props.service ? formatShopRange(props.service.start
                     <p class="mt-3 text-sm text-muted-foreground">{{ $t('closed.checkBack') }}</p>
                 </template>
 
-                <div class="mt-8 border-t border-border pt-6">
+                <!-- Push first: it's how most customers hear we've opened. Email stays for everyone
+                     else (and renders alone where push can't work). -->
+                <div class="mt-8 flex flex-col gap-6 border-t border-border pt-6">
+                    <PushOptIn />
                     <SubscribeForm />
                 </div>
             </CardContent>
