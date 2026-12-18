@@ -5,6 +5,7 @@ import { useServiceStore } from '@/stores/service'
 import { formatShopRange } from '@/utils/shopTime'
 import { Card, CardContent } from '@/components/ui/card'
 import HowItWorks from './HowItWorks.vue'
+import OpeningCountdown from './OpeningCountdown.vue'
 import PushOptIn from './PushOptIn.vue'
 import SubscribeForm from './SubscribeForm.vue'
 
@@ -32,6 +33,7 @@ const range = computed(() => props.service ? formatShopRange(props.service.start
                     <p v-if="range" data-test="service-date" class="mt-3 text-lg text-foreground">{{ range.date }}</p>
                     <p v-if="range" data-test="service-times" class="mt-1 text-xl font-semibold text-foreground sm:text-2xl">{{ range.times }}</p>
                     <p v-if="service.notes" data-test="service-notes" class="mt-2 text-sm text-muted-foreground">{{ service.notes }}</p>
+                    <OpeningCountdown v-if="service.start_at" :start-at="service.start_at" />
                 </template>
 
                 <template v-else>
