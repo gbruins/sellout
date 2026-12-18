@@ -72,6 +72,16 @@ export const api = {
 
         unsubscribe: async (token: string) => (await get<unknown>('subscribers/unsubscribe', { token })).data,
     },
+
+    // Web Push opening alerts (public/sw.js shows them)
+    push: {
+        // The server's VAPID public key; a 503 means push isn't set up in this environment
+        publicKey: async () => (await get<{ publicKey: string }>('push/public-key')).data.publicKey,
+
+        subscribe: async (subscription: PushSubscriptionJSON) => (await post<unknown>('push/subscriptions', subscription)).data,
+
+        unsubscribe: async (endpoint: string) => (await post<unknown>('push/unsubscribe', { endpoint })).data,
+    },
 }
 
 export type Api = typeof api

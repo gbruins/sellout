@@ -6,7 +6,7 @@ import type { ApiEnvelope } from './types'
 // The storefront identifies its tenant with a per-tenant API key (HTTP Basic). Anything in
 // VITE_* is bundled into the client, so this is not a secret; cart access is protected by the
 // per-cart token sent in X-Cart-Token.
-function authHeader() {
+export function authHeader(): Record<string, string> {
     const user = import.meta.env.VITE_API_USER || 'store'
     const key = import.meta.env.VITE_API_KEY
     return key ? { Authorization: `Basic ${btoa(`${user}:${key}`)}` } : {}
