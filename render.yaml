@@ -130,6 +130,12 @@ services:
     branch: main
     buildCommand: npm ci && npm run build-only
     staticPublishPath: dist
+    # Render sends .webmanifest files with no Content-Type; label it so every browser reads
+    # it as the PWA manifest (Chrome tolerated its absence, but the spec type is safer)
+    headers:
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json
     routes:
       - type: rewrite
         source: /*
