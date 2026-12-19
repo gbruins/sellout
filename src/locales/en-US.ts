@@ -135,6 +135,8 @@ export default {
         soldOut: "We're sold out for tonight",
         closed: "We're closed right now",
         nextService: 'Next service',
+        // Shown in place of the date when the next service is today; the card sets it in capitals
+        tonight: 'Tonight!',
         noService: 'No service scheduled',
         checkBack: 'Check back soon for the next open window.',
         openingIn: 'Opening in',
