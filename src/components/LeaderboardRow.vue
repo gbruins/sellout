@@ -2,14 +2,15 @@
 import { computed } from 'vue'
 import { formatDuration } from '@/utils/duration'
 
-// One leaderboard line: a leading marker (a rank circle, or the `lead` slot), a label, a time.
+// One leaderboard line: a leading marker (a rank circle, or the `lead` slot), a label, and a
+// time (or the `trail` slot, e.g. an order count).
 // `top` highlights first place; `live`/`final` are tonight's row while ticking / once sold out.
 const props = withDefaults(defineProps<{
     label: string
-    seconds: number | null
+    seconds?: number | null
     rank?: number
     variant?: 'default' | 'top' | 'live' | 'final'
-}>(), { variant: 'default' })
+}>(), { variant: 'default', seconds: null })
 
 // Rank circles cycle through soft tints, like the reference's avatars
 const RANK_TINTS = ['bg-primary text-primary-foreground', 'bg-[#e9e4ff] text-[#4a3ab8]', 'bg-[#ddf8f0] text-[#146b58]', 'bg-[#ffe6d6] text-[#8a3b12]']
@@ -41,6 +42,8 @@ const timeClass = computed(() => ({
             >{{ rank }}</span>
         </slot>
         <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ label }}</span>
-        <span v-if="seconds !== null" data-test="time" class="font-heading text-[17px] font-extrabold tabular-nums" :class="timeClass">{{ formatDuration(seconds) }}</span>
+        <slot name="trail" :value-class="timeClass">
+            <span v-if="seconds !== null" data-test="time" class="font-heading text-[17px] font-extrabold tabular-nums" :class="timeClass">{{ formatDuration(seconds) }}</span>
+        </slot>
     </div>
 </template>

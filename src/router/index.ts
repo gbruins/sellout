@@ -36,6 +36,12 @@ const router = createRouter({
             meta: { titleKey: 'titles.about' },
         },
         {
+            path: '/leaderboard',
+            name: 'leaderboard',
+            component: () => import('@/pages/LeaderboardView.vue'),
+            meta: { titleKey: 'titles.leaderboard' },
+        },
+        {
             path: '/:pathMatch(.*)*',
             name: 'not-found',
             component: () => import('@/pages/NotFoundView.vue'),

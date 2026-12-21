@@ -108,6 +108,10 @@ services:
       # (pointed at prod's POSTMARK_API_KEY) if they don't exist yet.
       - key: EMAIL_ORDERS
         sync: false
+      # Comma-separated customer emails kept off the storefront leaderboard (GET /leaderboard),
+      # e.g. the owner's own test orders
+      - key: LEADERBOARD_EXCLUDE_EMAILS
+        sync: false
       # Order alerts by text ("in the oven" and "ready", server/plugins/kitchen/kitchenAlerts.js).
       # Without them texting is off and those alerts go by email. Needs a registered Twilio
       # sender (A2P 10DLC campaign or verified toll-free number). Set the Messaging Service
@@ -123,7 +127,7 @@ services:
       - key: TWILIO_INBOUND_URL
         sync: false
       # Web Push "we're open" alerts to the storefront PWA (POST /services/notify sends them
-      # alongside the email). One key pair for every tenant: generate it once with
+      # alongside the texts). One key pair for every tenant: generate it once with
       # `npm run make-vapid-keys` and never rotate it casually, since every saved browser
       # subscription is tied to the public key. Without these, GET /push/public-key is 503
       # and the storefront hides the notifications button.

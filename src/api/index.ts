@@ -1,6 +1,6 @@
 import { del, get, post, put } from './client'
 import { clearCartCredentials, getCartCredentials, saveCartCredentials } from './cartCredentials'
-import type { CancelCheckoutResult, Cart, CreatedCart, OrderConfirmation, RealtimeToken, SelloutEntry, ServiceState } from './types'
+import type { CancelCheckoutResult, Cart, CreatedCart, LeaderboardEntry, OrderConfirmation, RealtimeToken, SelloutEntry, ServiceState } from './types'
 
 const cartId = () => getCartCredentials().id
 
@@ -65,6 +65,11 @@ export const api = {
 
         // The fastest sell-outs, fastest first (the storefront's leaderboard)
         getSellouts: async () => (await get<SelloutEntry[]>('services/sellouts')).data,
+    },
+
+    leaderboard: {
+        // The top customers by paid orders, as first name and last initial only
+        top: async () => (await get<LeaderboardEntry[]>('leaderboard')).data,
     },
 
     // "We're open" texts: a signup is confirmed when the customer replies YES
