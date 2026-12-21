@@ -5,6 +5,7 @@ import type { CompleteOrder } from '@/composables/useOrderConfirmation'
 import { useTextAlertsStore } from '@/stores/textAlerts'
 import { useServiceStore } from '@/stores/service'
 import { Button } from '@/components/ui/button'
+import SmsPolicyLinks from './SmsPolicyLinks.vue'
 
 // One tap on the order page: "text me when you open next time", using the phone from checkout.
 // The phone never reaches the browser; the server only returns its last four digits.
@@ -43,7 +44,7 @@ function signUp() {
                 {{ store.loading ? $t('textAlerts.submitting') : $t('textAlerts.orderButton') }}
             </Button>
             <p v-if="store.error" role="alert" data-test="order-text-error" class="mt-2 text-sm text-destructive">{{ $t(`textAlerts.${store.error}`) }}</p>
-            <p class="mt-3 text-xs text-muted-foreground">{{ $t('textAlerts.consent') }}</p>
+            <p class="mt-3 text-xs text-muted-foreground">{{ $t('textAlerts.consent') }} <SmsPolicyLinks /></p>
         </template>
     </div>
 </template>

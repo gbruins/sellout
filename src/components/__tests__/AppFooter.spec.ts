@@ -10,4 +10,12 @@ describe('AppFooter', () => {
         expect(link.text()).toBe('Leaderboard')
         expect(link.attributes('href')).toBe('/leaderboard')
     })
+
+    it('links the text alerts page and both policies', () => {
+        const footer = mount(AppFooter)
+
+        expect(footer.get('[data-test="footer-sms"]').attributes('href')).toBe('/sms')
+        expect(footer.get('[data-test="footer-terms"]').attributes('href')).toBe('/terms')
+        expect(footer.get('[data-test="footer-privacy"]').attributes('href')).toBe('/privacy')
+    })
 })

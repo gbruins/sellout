@@ -13,12 +13,18 @@ export default {
         orderComplete: 'Your order',
         about: 'About',
         leaderboard: 'Leaderboard',
+        privacy: 'Privacy Policy',
+        terms: 'Terms & Conditions',
+        sms: 'Text alerts',
         notFound: 'Page not found',
     },
 
     nav: {
         about: 'About',
         leaderboard: 'Leaderboard',
+        privacy: 'Privacy',
+        terms: 'Terms',
+        sms: 'Text alerts',
         footer: 'Footer navigation',
         backToMenu: 'Back to the menu',
     },
@@ -210,6 +216,8 @@ export default {
         orderSuccess: 'Check your texts at •••-{last4} and reply YES to confirm.',
         orderPending: 'Check your texts and reply YES to confirm your signup.',
         orderActive: "You're on the list! We'll text you when we open next.",
+        comingSoon: 'Text alerts are starting soon. Check back to sign up.',
+        policies: 'See our {terms} and {privacy}.',
     },
 
     cart: {
@@ -303,6 +311,112 @@ export default {
             shareIcon: 'Share',
         },
     },
+    legal: {
+        updated: 'Last updated {date}',
+        contact: 'Questions? Call us at {phone}.',
+    },
+
+    privacy: {
+        title: 'Privacy Policy',
+        intro: "This Privacy Policy explains what Sellout Pizza collects when you use selloutpizza.com, order from us, or sign up for our text alerts, and how we use it.",
+        sections: [
+            {
+                title: 'What we collect',
+                paragraphs: [
+                    "When you order: your name, email address, phone number and billing address, which you enter at checkout, plus what you ordered. Payments are handled by Stripe. We never see or store your card number.",
+                    "When you sign up for text alerts: your mobile phone number, the consent wording you agreed to, when you agreed and confirmed, and the IP address and browser you signed up from.",
+                    "When you turn on browser notifications: the notification address your browser gives us.",
+                    "Your browser also keeps a small key for your cart, so it is still there when you come back.",
+                ],
+            },
+            {
+                title: 'How we use it',
+                paragraphs: [
+                    "To take your payment, make your order, and tell you when it's in the oven and ready, by text or email.",
+                    "To email your receipt, and to contact you about a refund or a problem with your order.",
+                    "To text or notify you when we open for orders, only if you signed up for that.",
+                    "Our customer leaderboard shows the customers with the most orders by first name and last initial only (for example, \"Alex P.\"), with their order count. It never shows email addresses or phone numbers. To be left off the board, call us at the number below.",
+                ],
+            },
+            {
+                title: 'Text messages',
+                paragraphs: [
+                    "We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.",
+                    "We use your phone number only to send the Sellout Pizza texts you asked for. Text STOP at any time to stop them. We keep a record of your opt-out so we don't text you again.",
+                ],
+            },
+            {
+                title: 'Who handles your data for us',
+                paragraphs: [
+                    "We use a few service providers to run Sellout Pizza, and they handle your data only to provide their service to us: Stripe (payments), Twilio (text messages), Postmark (email), Supabase (our database) and Render (website hosting).",
+                    "We don't sell your personal information to anyone.",
+                ],
+            },
+            {
+                title: 'How long we keep it',
+                paragraphs: [
+                    "We keep order records for our accounting and tax records. Text-alert signups are kept until you opt out, and opt-outs are kept so we honor them.",
+                ],
+            },
+            {
+                title: 'Your choices',
+                paragraphs: [
+                    "Text STOP to stop texts, or turn off notifications in your browser. To see, correct or delete your information, call us at the number below.",
+                ],
+            },
+        ],
+    },
+
+    terms: {
+        title: 'Terms & Conditions',
+        intro: "These Terms & Conditions apply when you use selloutpizza.com, order from Sellout Pizza, or sign up for our text messages. By using the site you agree to them.",
+        sections: [
+            {
+                title: 'Orders',
+                paragraphs: [
+                    "We make a limited number of pizzas each service. An order is confirmed only once payment goes through, and items can sell out while you check out.",
+                    "All orders are for pickup at the address shown on the site. Ready times are estimates. Please pick up your order promptly once we tell you it's ready.",
+                    "Payments are processed by Stripe. Refunds are at our discretion. If something is wrong with your order, call us and we'll make it right.",
+                ],
+            },
+            {
+                title: 'SMS Terms',
+                paragraphs: [
+                    "Sellout Pizza sends two kinds of text messages:",
+                    "Order updates: when you enter your phone number at checkout, we text you when your order goes in the oven and when it's ready, up to two messages per order.",
+                    "\"We're open\" alerts: when you sign up with your phone number on our site and reply YES to confirm, we text you when we open for orders. Message frequency varies, usually a few messages a month.",
+                    "Message and data rates may apply. Reply STOP to any message to opt out; we'll confirm and send no more texts. Reply START to opt back in to opening alerts. Reply HELP for help, or call us at the number below.",
+                    "Signing up for alerts is not required to buy anything. Carriers are not liable for delayed or undelivered messages.",
+                    "See our Privacy Policy for how we handle your phone number. We do not sell or share your SMS opt-in data.",
+                ],
+            },
+            {
+                title: 'Leaderboard',
+                paragraphs: [
+                    "Customers with the most orders may appear on our leaderboard by first name and last initial. Call us if you'd rather not appear.",
+                ],
+            },
+            {
+                title: 'Changes',
+                paragraphs: [
+                    "We may update these terms. The date at the top shows when they last changed.",
+                ],
+            },
+        ],
+    },
+
+    sms: {
+        title: 'Text alerts',
+        intro: "Sellout Pizza can text you about your order and when we open. Here's how each one works.",
+        orderTitle: 'Order updates',
+        orderBody: "Enter your phone number at checkout and we'll text you when your order goes in the oven and when it's ready. This wording is shown by the Pay button:",
+        orderConsent: "We'll text order updates to the phone number you enter. Msg & data rates may apply. Reply STOP to opt out.",
+        openTitle: '"We\'re open" alerts',
+        openBody: "Sign up below, or with the button on your order page after you pay. We'll text you to confirm, and you're signed up once you reply YES. The confirmation text reads:",
+        openConfirm: "Sellout Pizza: Reply YES to get a text when we open for orders. Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help.",
+        stop: 'Reply STOP to any message to opt out, or HELP for help. Message and data rates may apply. Signing up is not required to order.',
+    },
+
     about: {
         title: 'About Sellout Pizza',
         body: 'We bake a limited number of pizzas for each service. When they are gone, they are gone. Order online and pick up your pie hot from the oven.',

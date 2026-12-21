@@ -13,8 +13,11 @@ const year = new Date().getFullYear()
             <!-- About stays hidden while the storefront is a single page; to bring it back, add:
                 <RouterLink class="text-muted-foreground hover:text-primary" to="/about">{{ $t('nav.about') }}</RouterLink>
             -->
-            <nav class="flex gap-5 text-sm" :aria-label="$t('nav.footer')">
+            <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm" :aria-label="$t('nav.footer')">
                 <RouterLink class="text-muted-foreground hover:text-primary" to="/leaderboard" data-test="footer-leaderboard">{{ $t('nav.leaderboard') }}</RouterLink>
+                <RouterLink class="text-muted-foreground hover:text-primary" to="/sms" data-test="footer-sms">{{ $t('nav.sms') }}</RouterLink>
+                <RouterLink class="text-muted-foreground hover:text-primary" to="/terms" data-test="footer-terms">{{ $t('nav.terms') }}</RouterLink>
+                <RouterLink class="text-muted-foreground hover:text-primary" to="/privacy" data-test="footer-privacy">{{ $t('nav.privacy') }}</RouterLink>
             </nav>
 
             <p class="text-sm text-muted-foreground">{{ $t('app.copyright', { year }) }}</p>
