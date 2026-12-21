@@ -13,11 +13,13 @@ export default {
         orderComplete: 'Your order',
         about: 'About',
         unsubscribe: 'Unsubscribe',
+        leaderboard: 'Leaderboard',
         notFound: 'Page not found',
     },
 
     nav: {
         about: 'About',
+        leaderboard: 'Leaderboard',
         footer: 'Footer navigation',
         backToMenu: 'Back to the menu',
     },
@@ -89,6 +91,16 @@ export default {
         live: 'Live',
         final: 'Final',
         rankLabel: 'Rank {n}',
+    },
+
+    leaderboard: {
+        title: 'Leaderboard',
+        subtitle: 'The biggest pizza fans, by orders placed.',
+        orders: '{n} order | {n} order | {n} orders',
+        mystery: 'Mystery pizza fan',
+        empty: 'No orders yet. Your name could be first on the board!',
+        failed: "We couldn't load the leaderboard.",
+        privacy: 'We only ever show a first name and last initial.',
     },
 
     pickup: {

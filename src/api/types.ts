@@ -72,6 +72,14 @@ export interface SelloutEntry {
     sold_out_after_seconds: number
 }
 
+// One row of the top-customers leaderboard (GET /leaderboard). display_name is "Greg B.",
+// or null when the customer gave no first name.
+export interface LeaderboardEntry {
+    rank: number
+    display_name: string | null
+    order_count: number
+}
+
 export interface RealtimeToken {
     realtime_jwt: string | null
     tenant_id: string

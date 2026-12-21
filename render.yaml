@@ -110,6 +110,10 @@ services:
       # (pointed at prod's POSTMARK_API_KEY) if they don't exist yet.
       - key: EMAIL_ORDERS
         sync: false
+      # Comma-separated customer emails kept off the storefront leaderboard (GET /leaderboard),
+      # e.g. the owner's own test orders
+      - key: LEADERBOARD_EXCLUDE_EMAILS
+        sync: false
       # Web Push "we're open" alerts to the storefront PWA (POST /services/notify sends them
       # alongside the email). One key pair for every tenant: generate it once with
       # `npm run make-vapid-keys` and never rotate it casually, since every saved browser

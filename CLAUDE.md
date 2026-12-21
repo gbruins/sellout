@@ -4,7 +4,7 @@ Customer-facing Vue 3 + Vite storefront SPA for a multi-tenant pizza ordering pl
 
 ## Scope
 
-Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/order/complete`, `/about`, `/unsubscribe` plus a catch-all 404 — no admin routes live here. Authenticates to the API via a per-tenant API key (Basic auth), not Supabase Auth. The only Supabase use is a Realtime subscription (see below).
+Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/order/complete`, `/about`, `/leaderboard`, `/unsubscribe` plus a catch-all 404 — no admin routes live here. Authenticates to the API via a per-tenant API key (Basic auth), not Supabase Auth. The only Supabase use is a Realtime subscription (see below).
 
 ## Conventions
 

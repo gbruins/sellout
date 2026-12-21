@@ -36,6 +36,12 @@ const router = createRouter({
             meta: { titleKey: 'titles.about' },
         },
         {
+            path: '/leaderboard',
+            name: 'leaderboard',
+            component: () => import('@/pages/LeaderboardView.vue'),
+            meta: { titleKey: 'titles.leaderboard' },
+        },
+        {
             path: '/unsubscribe',
             name: 'unsubscribe',
             component: () => import('@/pages/UnsubscribePage.vue'),
