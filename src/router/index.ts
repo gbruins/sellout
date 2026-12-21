@@ -42,6 +42,24 @@ const router = createRouter({
             meta: { titleKey: 'titles.leaderboard' },
         },
         {
+            path: '/privacy',
+            name: 'privacy',
+            component: () => import('@/pages/PrivacyView.vue'),
+            meta: { titleKey: 'titles.privacy' },
+        },
+        {
+            path: '/terms',
+            name: 'terms',
+            component: () => import('@/pages/TermsView.vue'),
+            meta: { titleKey: 'titles.terms' },
+        },
+        {
+            path: '/sms',
+            name: 'sms',
+            component: () => import('@/pages/SmsView.vue'),
+            meta: { titleKey: 'titles.sms' },
+        },
+        {
             path: '/:pathMatch(.*)*',
             name: 'not-found',
             component: () => import('@/pages/NotFoundView.vue'),

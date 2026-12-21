@@ -4,7 +4,7 @@ Customer-facing Vue 3 + Vite storefront SPA for a multi-tenant pizza ordering pl
 
 ## Scope
 
-Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/order/complete`, `/about`, `/leaderboard` plus a catch-all 404 — no admin routes live here. Authenticates to the API via a per-tenant API key (Basic auth), not Supabase Auth. The only Supabase use is a Realtime subscription (see below).
+Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/order/complete`, `/about`, `/leaderboard`, `/privacy`, `/terms`, `/sms` plus a catch-all 404 — no admin routes live here. Authenticates to the API via a per-tenant API key (Basic auth), not Supabase Auth. The only Supabase use is a Realtime subscription (see below).
 
 ## Conventions
 
@@ -32,7 +32,7 @@ The opt-in is `PushOptIn.vue` (in `ServiceClosedCard`, above the text signup), d
 
 ## "We're open" texts
 
-Customers sign up by phone with `PhoneSubscribeForm.vue` (closed card and the sold-out countdown) or with one tap on the order page (`OrderTextOptIn.vue`, which sends the Stripe `session_id`, so the phone never reaches the browser). Both go through `src/stores/textAlerts.ts` and send the consent wording shown (`textAlerts.consent`) as the consent record. A signup only counts once the customer replies YES to the text. Both stay hidden unless `GET /services/next` says `sms_alerts: true` (the server has Twilio set up). The order page also hides the button once the confirmation's `sms_alerts` is set; after a STOP it never asks again. There is no email signup or `/unsubscribe` page; opting out is by replying STOP.
+Customers sign up by phone with `PhoneSubscribeForm.vue` (closed card and the sold-out countdown) or with one tap on the order page (`OrderTextOptIn.vue`, which sends the Stripe `session_id`, so the phone never reaches the browser). Both go through `src/stores/textAlerts.ts` and send the consent wording shown (`textAlerts.consent`) as the consent record. A signup only counts once the customer replies YES to the text. Both stay hidden unless `GET /services/next` says `sms_alerts: true` (the server has Twilio set up). The order page also hides the button once the confirmation's `sms_alerts` is set; after a STOP it never asks again. There is no email signup or `/unsubscribe` page; opting out is by replying STOP. `/privacy`, `/terms` and `/sms` exist for Twilio's A2P 10DLC review: `/sms` always shows both opt-ins (the form disabled until texting is on), and every opt-in links the two policies (`SmsPolicyLinks.vue`). Keep the quoted consent and confirmation wording in `sms.*` in step with the server's `SMS_CONSENT_TEXT` and `confirmationText`.
 
 ## Deployment
 
