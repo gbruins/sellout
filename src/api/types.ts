@@ -116,7 +116,15 @@ export type OrderConfirmation =
         price_subtotal: number
         sales_tax: number
         grand_total: number
+        // The wait estimate (specs/009-wait-estimate). wait_minutes is null when there's
+        // nothing to estimate: no pizzas, already completed, or refunded.
+        kitchen_status: KitchenStatus | null
+        orders_ahead: number
+        wait_minutes: number | null
+        estimated_ready_at: string | null
     }
+
+export type KitchenStatus = 'queued' | 'in_progress' | 'completed'
 
 // The error body the server sends with a 409 about service hours, stock or the order cap
 export interface ApiErrorDetail {
