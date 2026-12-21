@@ -112,6 +112,8 @@ export type OrderConfirmation =
         status: 'complete'
         pickup_code: number | null
         billing_email: string | null
+        // Order alerts come by text when true, else by email (specs/010-sms-order-alerts)
+        has_phone: boolean
         items: { id: string, title: string | null, qty: number, price_subtotal: number }[]
         price_subtotal: number
         sales_tax: number

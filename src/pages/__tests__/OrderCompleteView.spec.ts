@@ -12,6 +12,7 @@ const complete = {
     status: 'complete' as const,
     pickup_code: 142,
     billing_email: 'jane@example.com',
+    has_phone: false,
     items: [{ id: 'i1', title: 'Margherita', qty: 2, price_subtotal: 4400 }],
     price_subtotal: 4400,
     sales_tax: 396,
@@ -140,5 +141,14 @@ describe('OrderCompleteView', () => {
         await flushPromises()
 
         expect(wrapper.find('[data-test="order-eta"]').exists()).toBe(false)
+    })
+
+    it('says alerts come by text when the order has a phone number', async () => {
+        query = { session_id: 'cs_test_1' }
+        const { wrapper } = mountPage(async () => ({ ...complete, has_phone: true }))
+        await flushPromises()
+
+        expect(wrapper.get('[data-test="ready-text"]').text()).toContain("We'll text you when your order goes in the oven")
+        expect(wrapper.find('[data-test="ready-email"]').exists()).toBe(false)
     })
 })
