@@ -10,7 +10,7 @@ function mountCountdown(status: 'open' | 'sold_out' | 'upcoming', remaining: num
     service.remaining = remaining
     service.service = { id: 's', start_at: '', end_at: '', notes: null, inventory_count: 20, max_per_order: 4 }
 
-    return mount(RemainingCountdown, { global: { stubs: { SubscribeForm: { template: '<form data-test="subscribe" />' }, PushOptIn: { template: '<div data-test="push-opt-in" />' } } } })
+    return mount(RemainingCountdown, { global: { stubs: { PhoneSubscribeForm: { template: '<form data-test="subscribe" />' }, PushOptIn: { template: '<div data-test="push-opt-in" />' } } } })
 }
 
 describe('RemainingCountdown', () => {

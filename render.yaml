@@ -100,8 +100,6 @@ services:
       # "From" address for "we're open" alert emails only (not order receipts — see
       # EMAIL_ORDERS below). Sent on Postmark's broadcast stream, deliberately a different
       # address/stream than EMAIL_ORDERS to isolate transactional sender reputation.
-      - key: EMAIL_INFO
-        sync: false
       # "From" address for order-receipt and order-ready emails (NotificationService.js
       # sendReceiptEmail/sendOrderReadyEmail) — missing it throws `EMAIL_ORDERS is not set` and
       # silently fails the post-checkout confirmation email. Requires the "order-receipt" and
@@ -114,8 +112,22 @@ services:
       # e.g. the owner's own test orders
       - key: LEADERBOARD_EXCLUDE_EMAILS
         sync: false
+      # Order alerts by text ("in the oven" and "ready", server/plugins/kitchen/kitchenAlerts.js).
+      # Without them texting is off and those alerts go by email. Needs a registered Twilio
+      # sender (A2P 10DLC campaign or verified toll-free number). Set the Messaging Service
+      # SID, or the sender number in E.164.
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_MESSAGING_SERVICE_SID
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: TWILIO_INBOUND_URL
+        sync: false
       # Web Push "we're open" alerts to the storefront PWA (POST /services/notify sends them
-      # alongside the email). One key pair for every tenant: generate it once with
+      # alongside the texts). One key pair for every tenant: generate it once with
       # `npm run make-vapid-keys` and never rotate it casually, since every saved browser
       # subscription is tied to the public key. Without these, GET /push/public-key is 503
       # and the storefront hides the notifications button.

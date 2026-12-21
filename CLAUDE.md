@@ -4,7 +4,7 @@ Customer-facing Vue 3 + Vite storefront SPA for a multi-tenant pizza ordering pl
 
 ## Scope
 
-Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/order/complete`, `/about`, `/leaderboard`, `/unsubscribe` plus a catch-all 404 — no admin routes live here. Authenticates to the API via a per-tenant API key (Basic auth), not Supabase Auth. The only Supabase use is a Realtime subscription (see below).
+Pure customer-facing: router (`src/router/index.ts`) has only `/`, `/cart`, `/order/complete`, `/about`, `/leaderboard` plus a catch-all 404 — no admin routes live here. Authenticates to the API via a per-tenant API key (Basic auth), not Supabase Auth. The only Supabase use is a Realtime subscription (see below).
 
 ## Conventions
 
@@ -28,7 +28,11 @@ Live store status (open/closed, pizzas remaining) uses Supabase Realtime as a "s
 
 Installable via `public/manifest.webmanifest` (icons built by `scripts/generate-icons.mjs`). `public/sw.js` only handles push: it has **no fetch handler and caches nothing**, on purpose (live stock must never be served stale, and a deploy can't be held back by an old worker). `src/plugins/serviceWorker.ts` registers it on every load.
 
-The opt-in is `PushOptIn.vue` (in `ServiceClosedCard`, above the email form), driven by `src/stores/push.ts`. Its `status` is one of `needsInstall` (iPhone/iPad in a Safari tab: shows Share → Add to Home Screen steps, since iOS only allows push from the home-screen app), `ready`, `subscribed`, `denied`, or `unsupported`/`unavailable` (renders nothing; `unavailable` = the server's `GET /push/public-key` is 503 because VAPID keys aren't set). The VAPID key is fetched on load, not on the tap, because Safari only shows the permission prompt when it's requested straight from the click. Browser detection lives in `src/utils/pushSupport.ts` so tests can fake any device. Sends happen from the admin's existing "Notify subscribers" action (server side).
+The opt-in is `PushOptIn.vue` (in `ServiceClosedCard`, above the text signup), driven by `src/stores/push.ts`. Its `status` is one of `needsInstall` (iPhone/iPad in a Safari tab: shows Share → Add to Home Screen steps, since iOS only allows push from the home-screen app), `ready`, `subscribed`, `denied`, or `unsupported`/`unavailable` (renders nothing; `unavailable` = the server's `GET /push/public-key` is 503 because VAPID keys aren't set). The VAPID key is fetched on load, not on the tap, because Safari only shows the permission prompt when it's requested straight from the click. Browser detection lives in `src/utils/pushSupport.ts` so tests can fake any device. Sends happen from the admin's existing "Notify subscribers" action (server side).
+
+## "We're open" texts
+
+Customers sign up by phone with `PhoneSubscribeForm.vue` (closed card and the sold-out countdown) or with one tap on the order page (`OrderTextOptIn.vue`, which sends the Stripe `session_id`, so the phone never reaches the browser). Both go through `src/stores/textAlerts.ts` and send the consent wording shown (`textAlerts.consent`) as the consent record. A signup only counts once the customer replies YES to the text. Both stay hidden unless `GET /services/next` says `sms_alerts: true` (the server has Twilio set up). The order page also hides the button once the confirmation's `sms_alerts` is set; after a STOP it never asks again. There is no email signup or `/unsubscribe` page; opting out is by replying STOP.
 
 ## Deployment
 

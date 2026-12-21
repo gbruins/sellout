@@ -29,6 +29,7 @@ export const useServiceStore = defineStore('service', () => {
     const menu = ref<ServiceMenu | null>(null)
     const nextService = ref<ServiceWindow | null>(null)
     const shop = ref<Shop | null>(null)
+    const smsAlerts = ref(false)
     // The pizza ordered most so far this service ("Most claimed tonight"), when known
     const mostClaimedProductId = ref<string | null>(null)
     const loading = ref(false)
@@ -52,6 +53,7 @@ export const useServiceStore = defineStore('service', () => {
         nextService.value = state.next_service
         shop.value = state.shop ?? null
         mostClaimedProductId.value = state.most_claimed_product_id ?? null
+        smsAlerts.value = state.sms_alerts ?? false
     }
 
     async function load() {
@@ -242,5 +244,5 @@ export const useServiceStore = defineStore('service', () => {
         }
     }
 
-    return { stale, connect, disconnect, resume, status, timezone, shop, service, mostClaimedProductId, remaining, menu, nextService, loading, error, serverOffsetMs, total, now, load, retry }
+    return { smsAlerts, stale, connect, disconnect, resume, status, timezone, shop, service, mostClaimedProductId, remaining, menu, nextService, loading, error, serverOffsetMs, total, now, load, retry }
 })
