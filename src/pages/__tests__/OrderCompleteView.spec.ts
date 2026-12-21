@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OrderCompleteView from '../OrderCompleteView.vue'
-import { POLL_INTERVAL_MS, SLOW_AFTER_MS } from '@/composables/useOrderConfirmation'
+import { POLL_INTERVAL_MS, REFRESH_INTERVAL_MS, SLOW_AFTER_MS } from '@/composables/useOrderConfirmation'
 import { stubApi } from '@/test/stubApi'
 
 let query: Record<string, string> = {}
@@ -16,6 +16,10 @@ const complete = {
     price_subtotal: 4400,
     sales_tax: 396,
     grand_total: 4796,
+    kitchen_status: 'queued' as const,
+    orders_ahead: 2,
+    wait_minutes: 12,
+    estimated_ready_at: '2026-11-07T20:12:00.000Z',
 }
 
 const mountPage = (confirmation: (sessionId: string) => Promise<unknown>, closedAt: string | null = '2026-11-07T20:00:00.000Z') => {
@@ -102,5 +106,39 @@ describe('OrderCompleteView', () => {
 
         expect(confirm).toHaveBeenCalledTimes(1)
         expect(wrapper.text()).toContain("We couldn't find that order")
+    })
+
+    it('shows the wait estimate, and refreshes it until the kitchen completes the order', async () => {
+        vi.useFakeTimers()
+        query = { session_id: 'cs_test_1' }
+        const updates = [
+            complete,
+            { ...complete, kitchen_status: 'in_progress' as const, orders_ahead: 0, wait_minutes: 4 },
+            { ...complete, kitchen_status: 'completed' as const, orders_ahead: 0, wait_minutes: null, estimated_ready_at: null },
+        ]
+        const { wrapper, confirm, forget } = mountPage(async () => updates.shift()!)
+        await flushPromises()
+
+        expect(wrapper.get('[data-test="eta-wait"]').text()).toBe('Ready in about 10–15 min')
+        expect(wrapper.get('[data-test="eta-ahead"]').text()).toBe('2 orders ahead of you')
+
+        await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS)
+        expect(wrapper.get('[data-test="order-eta"]').text()).toContain('In the oven!')
+
+        await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS)
+        expect(wrapper.get('[data-test="order-eta"]').text()).toContain('Ready at the window!')
+
+        // Completed: no more refreshing, and the cart was only forgotten once
+        await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS * 3)
+        expect(confirm).toHaveBeenCalledTimes(3)
+        expect(forget).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows no estimate for an order with nothing to bake', async () => {
+        query = { session_id: 'cs_test_1' }
+        const { wrapper } = mountPage(async () => ({ ...complete, wait_minutes: null, estimated_ready_at: null }))
+        await flushPromises()
+
+        expect(wrapper.find('[data-test="order-eta"]').exists()).toBe(false)
     })
 })

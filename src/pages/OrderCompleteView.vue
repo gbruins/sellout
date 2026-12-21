@@ -3,6 +3,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { MailIcon } from '@lucide/vue'
 import { useOrderConfirmation } from '@/composables/useOrderConfirmation'
 import { usePrice } from '@/composables/usePrice'
+import OrderEta from '@/components/OrderEta.vue'
 import PickupInfo from '@/components/PickupInfo.vue'
 import { Button } from '@/components/ui/button'
 
@@ -23,6 +24,7 @@ const { formatPrice } = usePrice()
             <p class="mt-8 text-sm font-medium uppercase tracking-wide text-muted-foreground">{{ $t('order.codeLabel') }}</p>
             <p data-test="pickup-code" class="mt-2 font-heading text-7xl font-extrabold tracking-widest text-primary sm:text-8xl">{{ order.pickup_code }}</p>
             <p class="mt-3 text-muted-foreground">{{ $t('order.codeHint') }}</p>
+            <OrderEta :kitchen-status="order.kitchen_status" :orders-ahead="order.orders_ahead" :wait-minutes="order.wait_minutes" />
             <p v-if="order.billing_email" data-test="ready-email" class="mt-6 flex items-center justify-center gap-2 font-medium text-foreground">
                 <MailIcon class="size-5 shrink-0" aria-hidden="true" />
                 <span>{{ $t('order.readyEmail', { email: order.billing_email }) }}</span>
