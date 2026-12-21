@@ -114,7 +114,7 @@ export type OrderConfirmation =
         status: 'complete'
         pickup_code: number | null
         billing_email: string | null
-        // Order alerts come by text when true, else by email (specs/010-sms-order-alerts)
+        // Order alerts come by text when true, else by email
         has_phone: boolean
         // This phone's "we're open" text signup, if any
         sms_alerts: 'pending' | 'active' | 'opted_out' | null
@@ -122,7 +122,7 @@ export type OrderConfirmation =
         price_subtotal: number
         sales_tax: number
         grand_total: number
-        // The wait estimate (specs/009-wait-estimate). wait_minutes is null when there's
+        // The wait estimate. wait_minutes is null when there's
         // nothing to estimate: no pizzas, already completed, or refunded.
         kitchen_status: KitchenStatus | null
         orders_ahead: number

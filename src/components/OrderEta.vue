@@ -4,7 +4,7 @@ import type { KitchenStatus } from '@/api'
 import SegmentedRing from '@/components/SegmentedRing.vue'
 import { waitRange } from '@/utils/waitRange'
 
-// The wait estimate on the order-complete page (specs/009-wait-estimate): a three-stage ring
+// The wait estimate on the order-complete page: a three-stage ring
 // (queued, in the oven, ready) with the minutes in the middle, and a line about the queue.
 // Renders nothing when there's no status, or a queued order has no estimate (no pizzas).
 const props = defineProps<{
