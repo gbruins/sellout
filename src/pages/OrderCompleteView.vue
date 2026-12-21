@@ -4,6 +4,7 @@ import { MailIcon, MessageSquareIcon } from '@lucide/vue'
 import { useOrderConfirmation } from '@/composables/useOrderConfirmation'
 import { usePrice } from '@/composables/usePrice'
 import OrderEta from '@/components/OrderEta.vue'
+import OrderTextOptIn from '@/components/OrderTextOptIn.vue'
 import PickupInfo from '@/components/PickupInfo.vue'
 import { Button } from '@/components/ui/button'
 
@@ -33,6 +34,7 @@ const { formatPrice } = usePrice()
                 <MailIcon class="size-5 shrink-0" aria-hidden="true" />
                 <span>{{ $t('order.readyEmail', { email: order.billing_email }) }}</span>
             </p>
+            <OrderTextOptIn v-if="sessionId" :session-id="sessionId" :order="order" />
 
             <div class="mx-auto mt-8 max-w-sm text-left">
                 <PickupInfo class="mb-6 rounded-lg border border-border bg-card p-4" />

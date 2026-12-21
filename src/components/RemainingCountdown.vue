@@ -2,10 +2,10 @@
 import { useServicePhase } from '@/composables/useServicePhase'
 import SegmentedRing from './SegmentedRing.vue'
 import PushOptIn from './PushOptIn.vue'
-import SubscribeForm from './SubscribeForm.vue'
+import PhoneSubscribeForm from './PhoneSubscribeForm.vue'
 
 // "Tonight's batch": the segmented ring (one tick per pizza) with the count in the middle.
-// Last call pulses pink; sold out dims the ring and offers the opening alerts (push, then email) instead.
+// Last call pulses pink; sold out dims the ring and offers the opening alerts (push, then text) instead.
 // Phones get a compact row (small ring beside its label); wider screens a centered column.
 const { phase, remaining, total, style } = useServicePhase()
 
@@ -38,7 +38,7 @@ const labelClass = {
 
         <div v-if="phase === 'soldOut'" data-test="sold-out-alerts" class="col-span-2 mt-3 flex w-full flex-col gap-5 text-center md:mt-0">
             <PushOptIn />
-            <SubscribeForm layout="stacked" />
+            <PhoneSubscribeForm layout="stacked" />
         </div>
     </div>
 </template>

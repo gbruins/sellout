@@ -63,6 +63,8 @@ export interface ServiceState {
     next_service: ServiceWindow | null
     // The pizza paid for most often in the current service, for the "Most claimed" badge
     most_claimed_product_id?: string | null
+    // Whether "text me when you open" can be offered (the server has texting set up)
+    sms_alerts?: boolean
 }
 
 // One row of the "Fastest sellouts" leaderboard (GET /services/sellouts)
@@ -114,6 +116,8 @@ export type OrderConfirmation =
         billing_email: string | null
         // Order alerts come by text when true, else by email (specs/010-sms-order-alerts)
         has_phone: boolean
+        // This phone's "we're open" text signup, if any
+        sms_alerts: 'pending' | 'active' | 'opted_out' | null
         items: { id: string, title: string | null, qty: number, price_subtotal: number }[]
         price_subtotal: number
         sales_tax: number

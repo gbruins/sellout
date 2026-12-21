@@ -67,10 +67,14 @@ export const api = {
         getSellouts: async () => (await get<SelloutEntry[]>('services/sellouts')).data,
     },
 
-    subscribe: {
-        subscribe: async (email: string) => (await post<unknown>('subscribers', { email })).data,
+    // "We're open" texts: a signup is confirmed when the customer replies YES
+    textAlerts: {
+        signup: async (phone: string, consentText: string) =>
+            (await post<{ status: string }>('subscribers', { phone, consent_text: consentText })).data,
 
-        unsubscribe: async (token: string) => (await get<unknown>('subscribers/unsubscribe', { token })).data,
+        // The phone from a paid order; only its last four digits come back
+        signupFromOrder: async (sessionId: string, consentText: string) =>
+            (await post<{ status: string, phone_last4: string }>('subscribers/from-order', { session_id: sessionId, consent_text: consentText })).data,
     },
 
     // Web Push opening alerts (public/sw.js shows them)

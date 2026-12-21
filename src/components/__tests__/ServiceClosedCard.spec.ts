@@ -1,81 +1,102 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ServiceClosedCard from '../ServiceClosedCard.vue'
 import { stubApi } from '@/test/stubApi'
+import { useServiceStore } from '@/stores/service'
 
-const mountCard = (subscribe: (email: string) => Promise<unknown>, props: Record<string, unknown> = {}) => {
-    stubApi({ subscribe: { subscribe } })
+type Signup = (phone: string, consentText: string) => Promise<unknown>
+
+const mountCard = (signup: Signup, props: Record<string, unknown> = {}, smsAlerts = true) => {
+    stubApi({ textAlerts: { signup } })
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useServiceStore().smsAlerts = smsAlerts
     return mount(ServiceClosedCard, {
         props: { service: null, ...props },
-        global: { plugins: [createPinia()] },
+        global: { plugins: [pinia] },
     })
 }
 
-describe('ServiceClosedCard subscribe form', () => {
-    it('subscribes a valid email and shows a confirmation', async () => {
-        const subscribe = vi.fn<(value: string) => Promise<unknown>>().mockResolvedValue({ subscribed: true })
-        const wrapper = mountCard(subscribe)
+const submit = async (wrapper: ReturnType<typeof mountCard>, phone: string) => {
+    await wrapper.get('[data-test="text-alerts-phone"]').setValue(phone)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+}
 
-        await wrapper.get('[data-test="subscribe-email"]').setValue('visitor@example.com')
-        await wrapper.get('form').trigger('submit')
-        await flushPromises()
+describe('ServiceClosedCard text signup', () => {
+    it('signs up a phone with the consent wording, then says to reply YES', async () => {
+        const signup = vi.fn<Signup>().mockResolvedValue({ status: 'check_texts' })
+        const wrapper = mountCard(signup)
 
-        expect(subscribe).toHaveBeenCalledWith('visitor@example.com')
-        expect(wrapper.find('[data-test="subscribe-success"]').exists()).toBe(true)
-        expect(wrapper.find('[data-test="subscribe-email"]').exists()).toBe(false)
+        await submit(wrapper, '(555) 555-0123')
+
+        expect(signup).toHaveBeenCalledWith('(555) 555-0123', expect.stringContaining('Reply STOP'))
+        expect(wrapper.get('[data-test="text-alerts-success"]').text()).toContain('reply YES')
+        expect(wrapper.find('[data-test="text-alerts-phone"]').exists()).toBe(false)
     })
 
-    it('shows a validation error for a malformed email and never calls the API', async () => {
-        const subscribe = vi.fn<(value: string) => Promise<unknown>>()
-        const wrapper = mountCard(subscribe)
+    it('rejects a number that is not a US phone without calling the API', async () => {
+        const signup = vi.fn<Signup>()
+        const wrapper = mountCard(signup)
 
-        await wrapper.get('[data-test="subscribe-email"]').setValue('not-an-email')
-        await wrapper.get('form').trigger('submit')
-        await flushPromises()
+        await submit(wrapper, '555-0123')
 
-        expect(subscribe).not.toHaveBeenCalled()
-        expect(wrapper.get('[data-test="subscribe-validation-error"]').text()).toContain('valid email')
-        expect(wrapper.find('[data-test="subscribe-success"]').exists()).toBe(false)
+        expect(signup).not.toHaveBeenCalled()
+        expect(wrapper.get('[data-test="text-alerts-error"]').text()).toContain('valid US mobile')
     })
 
-    it('shows an error message if the API call fails, and the form stays visible', async () => {
-        const subscribe = vi.fn<(value: string) => Promise<unknown>>().mockRejectedValue(new Error('network error'))
-        const wrapper = mountCard(subscribe)
+    it('shows the server saying the number is invalid', async () => {
+        const signup = vi.fn<Signup>().mockRejectedValue({ response: { status: 400, data: { data: { code: 'invalid_phone' } } } })
+        const wrapper = mountCard(signup)
 
-        await wrapper.get('[data-test="subscribe-email"]').setValue('visitor@example.com')
-        await wrapper.get('form').trigger('submit')
-        await flushPromises()
+        await submit(wrapper, '555-555-0123')
 
-        expect(wrapper.get('[data-test="subscribe-api-error"]').text()).toMatch(/wrong/i)
-        expect(wrapper.find('[data-test="subscribe-email"]').exists()).toBe(true)
+        expect(wrapper.get('[data-test="text-alerts-error"]').text()).toContain('valid US mobile')
+        expect(wrapper.find('[data-test="text-alerts-phone"]').exists()).toBe(true)
+    })
+
+    it('says to try later when rate limited, and something went wrong otherwise', async () => {
+        const limited = mountCard(vi.fn<Signup>().mockRejectedValue({ response: { status: 429 } }))
+        await submit(limited, '555-555-0123')
+        expect(limited.get('[data-test="text-alerts-error"]').text()).toMatch(/try again later/i)
+
+        const broken = mountCard(vi.fn<Signup>().mockRejectedValue(new Error('network error')))
+        await submit(broken, '555-555-0123')
+        expect(broken.get('[data-test="text-alerts-error"]').text()).toMatch(/wrong/i)
+    })
+
+    it('shows the consent wording and a labelled phone field', () => {
+        const wrapper = mountCard(vi.fn<Signup>())
+        expect(wrapper.get('label[for="text-alerts-phone"]').text()).toBe('Mobile number')
+        expect(wrapper.get('[data-test="text-alerts-phone"]').attributes('type')).toBe('tel')
+        expect(wrapper.get('[data-test="text-alerts-consent"]').text()).toContain('Msg & data rates may apply')
+    })
+
+    it('offers no text signup when the server cannot send texts', () => {
+        const wrapper = mountCard(vi.fn<Signup>(), {}, false)
+        expect(wrapper.find('[data-test="text-alerts-phone"]').exists()).toBe(false)
     })
 })
 
 describe('ServiceClosedCard copy', () => {
-    it('labels the email field for assistive tech and autofill', () => {
-        const wrapper = mountCard(vi.fn<(value: string) => Promise<unknown>>())
-        expect(wrapper.get('label[for="subscribe-email"]').text()).toBe('Email address')
-        expect(wrapper.get('[data-test="subscribe-email"]').attributes('autocomplete')).toBe('email')
-    })
-
     it('says sold out rather than closed when the service sold out', () => {
-        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { soldOut: true }).text()).toContain("We're sold out for tonight")
-        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>()).text()).toContain("We're closed right now")
+        expect(mountCard(vi.fn<Signup>(), { soldOut: true }).text()).toContain("We're sold out for tonight")
+        expect(mountCard(vi.fn<Signup>()).text()).toContain("We're closed right now")
     })
 
     it('explains how it works whether or not a service is scheduled', () => {
         const next = { id: 's1', start_at: '2026-12-19T23:00:00Z', end_at: '2026-12-20T02:00:00Z', notes: null, inventory_count: 40, max_per_order: 4 }
-        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>()).find('[data-test="how-it-works"]').exists()).toBe(true)
-        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { service: next }).find('[data-test="how-it-works"]').exists()).toBe(true)
+        expect(mountCard(vi.fn<Signup>()).find('[data-test="how-it-works"]').exists()).toBe(true)
+        expect(mountCard(vi.fn<Signup>(), { service: next }).find('[data-test="how-it-works"]').exists()).toBe(true)
     })
 })
 
 describe('ServiceClosedCard countdown', () => {
     it('counts down to the next service, and not when none is scheduled', () => {
         const next = { id: 's1', start_at: new Date(Date.now() + 3600 * 1000).toISOString(), end_at: new Date(Date.now() + 4 * 3600 * 1000).toISOString(), notes: null, inventory_count: 40, max_per_order: 4 }
-        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>(), { service: next }).find('[data-test="opening-countdown"]').text()).toContain('Opening in')
-        expect(mountCard(vi.fn<(value: string) => Promise<unknown>>()).find('[data-test="opening-countdown"]').exists()).toBe(false)
+        expect(mountCard(vi.fn<Signup>(), { service: next }).find('[data-test="opening-countdown"]').text()).toContain('Opening in')
+        expect(mountCard(vi.fn<Signup>()).find('[data-test="opening-countdown"]').exists()).toBe(false)
     })
 })
 
@@ -85,7 +106,7 @@ describe('ServiceClosedCard tonight', () => {
     const at = (iso: string) => {
         vi.useFakeTimers()
         vi.setSystemTime(new Date(iso))
-        return mountCard(vi.fn<(value: string) => Promise<unknown>>(), { service: tonight })
+        return mountCard(vi.fn<Signup>(), { service: tonight })
     }
 
     afterEach(() => vi.useRealTimers())

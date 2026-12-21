@@ -36,12 +36,6 @@ const router = createRouter({
             meta: { titleKey: 'titles.about' },
         },
         {
-            path: '/unsubscribe',
-            name: 'unsubscribe',
-            component: () => import('@/pages/UnsubscribePage.vue'),
-            meta: { titleKey: 'titles.unsubscribe' },
-        },
-        {
             path: '/:pathMatch(.*)*',
             name: 'not-found',
             component: () => import('@/pages/NotFoundView.vue'),

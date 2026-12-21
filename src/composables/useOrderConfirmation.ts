@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, errorStatus, type OrderConfirmation } from '@/api'
 import { useCartStore } from '@/stores/cart'
 
-type CompleteOrder = Extract<OrderConfirmation, { status: 'complete' }>
+export type CompleteOrder = Extract<OrderConfirmation, { status: 'complete' }>
 
 export const POLL_INTERVAL_MS = 2000
 // After this the page says payment is taking longer than usual, but keeps checking
