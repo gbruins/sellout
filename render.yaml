@@ -110,6 +110,18 @@ services:
       # (pointed at prod's POSTMARK_API_KEY) if they don't exist yet.
       - key: EMAIL_ORDERS
         sync: false
+      # Order alerts by text ("in the oven" and "ready", server/plugins/kitchen/kitchenAlerts.js).
+      # Without them texting is off and those alerts go by email. Needs a registered Twilio
+      # sender (A2P 10DLC campaign or verified toll-free number). Set the Messaging Service
+      # SID, or the sender number in E.164.
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_MESSAGING_SERVICE_SID
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
       # Web Push "we're open" alerts to the storefront PWA (POST /services/notify sends them
       # alongside the email). One key pair for every tenant: generate it once with
       # `npm run make-vapid-keys` and never rotate it casually, since every saved browser

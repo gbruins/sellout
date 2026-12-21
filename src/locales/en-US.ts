@@ -244,7 +244,8 @@ export default {
         paid: 'Your payment was received.',
         codeLabel: 'Your pickup code',
         codeHint: 'Give this number to our staff when you arrive.',
-        readyEmail: "We'll email you at {email} when your order is ready!",
+        readyText: "We'll text you when your order goes in the oven, and again when it's ready.",
+        readyEmail: "We'll email you at {email} when your order goes in the oven, and again when it's ready.",
         eta: {
             wait: 'Ready in about {low}–{high} min',
             minutes: 'min',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
-import { MailIcon } from '@lucide/vue'
+import { MailIcon, MessageSquareIcon } from '@lucide/vue'
 import { useOrderConfirmation } from '@/composables/useOrderConfirmation'
 import { usePrice } from '@/composables/usePrice'
 import OrderEta from '@/components/OrderEta.vue'
@@ -25,7 +25,11 @@ const { formatPrice } = usePrice()
             <p data-test="pickup-code" class="mt-2 font-heading text-7xl font-extrabold tracking-widest text-primary sm:text-8xl">{{ order.pickup_code }}</p>
             <p class="mt-3 text-muted-foreground">{{ $t('order.codeHint') }}</p>
             <OrderEta :kitchen-status="order.kitchen_status" :orders-ahead="order.orders_ahead" :wait-minutes="order.wait_minutes" />
-            <p v-if="order.billing_email" data-test="ready-email" class="mt-6 flex items-center justify-center gap-2 font-medium text-foreground">
+            <p v-if="order.has_phone" data-test="ready-text" class="mt-6 flex items-center justify-center gap-2 font-medium text-foreground">
+                <MessageSquareIcon class="size-5 shrink-0" aria-hidden="true" />
+                <span>{{ $t('order.readyText') }}</span>
+            </p>
+            <p v-else-if="order.billing_email" data-test="ready-email" class="mt-6 flex items-center justify-center gap-2 font-medium text-foreground">
                 <MailIcon class="size-5 shrink-0" aria-hidden="true" />
                 <span>{{ $t('order.readyEmail', { email: order.billing_email }) }}</span>
             </p>
