@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import OrderCompleteView from '../OrderCompleteView.vue'
 import { POLL_INTERVAL_MS, REFRESH_INTERVAL_MS, SLOW_AFTER_MS } from '@/composables/useOrderConfirmation'
 import { stubApi } from '@/test/stubApi'
+import { useServiceStore } from '@/stores/service'
 
 let query: Record<string, string> = {}
 vi.mock('vue-router', () => ({ useRoute: () => ({ query }), RouterLink: { template: '<a><slot /></a>' } }))
@@ -13,6 +14,7 @@ const complete = {
     pickup_code: 142,
     billing_email: 'jane@example.com',
     has_phone: false,
+    sms_alerts: null,
     items: [{ id: 'i1', title: 'Margherita', qty: 2, price_subtotal: 4400 }],
     price_subtotal: 4400,
     sales_tax: 396,
@@ -23,12 +25,13 @@ const complete = {
     estimated_ready_at: '2026-11-07T20:12:00.000Z',
 }
 
-const mountPage = (confirmation: (sessionId: string) => Promise<unknown>, closedAt: string | null = '2026-11-07T20:00:00.000Z') => {
+const mountPage = (confirmation: (sessionId: string) => Promise<unknown>, closedAt: string | null = '2026-11-07T20:00:00.000Z', textAlerts: Record<string, unknown> = {}) => {
     setActivePinia(createPinia())
     const forget = vi.fn<(...args: never[]) => unknown>()
     const confirm = vi.fn<(sessionId: string) => Promise<unknown>>(confirmation)
     stubApi({
         orders: { confirmation: confirm },
+        textAlerts,
         cart: { credentials: () => ({ id: 'cart-1', token: 't' }), get: async () => ({ data: { id: 'cart-1', closed_at: closedAt, cart_items: [] } }), forget },
     })
     const wrapper = mount(OrderCompleteView)
@@ -150,5 +153,43 @@ describe('OrderCompleteView', () => {
 
         expect(wrapper.get('[data-test="ready-text"]').text()).toContain("We'll text you when your order goes in the oven")
         expect(wrapper.find('[data-test="ready-email"]').exists()).toBe(false)
+    })
+
+    it('offers a one-tap text signup with the order phone, then shows its last four digits', async () => {
+        query = { session_id: 'cs_test_1' }
+        const signupFromOrder = vi.fn<(sessionId: string, consent: string) => Promise<unknown>>().mockResolvedValue({ status: 'check_texts', phone_last4: '0123' })
+        const { wrapper } = mountPage(async () => ({ ...complete, has_phone: true }), undefined, { signupFromOrder })
+        useServiceStore().smsAlerts = true
+        await flushPromises()
+
+        await wrapper.get('[data-test="order-text-submit"]').trigger('click')
+        await flushPromises()
+
+        expect(signupFromOrder).toHaveBeenCalledWith('cs_test_1', expect.stringContaining('Reply STOP'))
+        expect(wrapper.get('[data-test="order-text-success"]').text()).toContain('•••-0123')
+    })
+
+    it('says the number is already on the list instead of offering it again', async () => {
+        query = { session_id: 'cs_test_1' }
+        const { wrapper } = mountPage(async () => ({ ...complete, has_phone: true, sms_alerts: 'active' }))
+        useServiceStore().smsAlerts = true
+        await flushPromises()
+
+        expect(wrapper.find('[data-test="order-text-active"]').exists()).toBe(true)
+        expect(wrapper.find('[data-test="order-text-submit"]').exists()).toBe(false)
+    })
+
+    it('hides the text signup with no phone, after a STOP, or when texting is off', async () => {
+        query = { session_id: 'cs_test_1' }
+        for(const [order, smsAlerts] of [
+            [{ ...complete, has_phone: false }, true],
+            [{ ...complete, has_phone: true, sms_alerts: 'opted_out' }, true],
+            [{ ...complete, has_phone: true }, false],
+        ] as const) {
+            const { wrapper } = mountPage(async () => order)
+            useServiceStore().smsAlerts = smsAlerts
+            await flushPromises()
+            expect(wrapper.find('[data-test="order-text-opt-in"]').exists()).toBe(false)
+        }
     })
 })
