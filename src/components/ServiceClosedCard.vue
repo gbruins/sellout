@@ -7,7 +7,6 @@ import { useServerNow } from '@/composables/useServerNow'
 import { Card, CardContent } from '@/components/ui/card'
 import HowItWorks from './HowItWorks.vue'
 import OpeningCountdown from './OpeningCountdown.vue'
-import PushOptIn from './PushOptIn.vue'
 import PhoneSubscribeForm from './PhoneSubscribeForm.vue'
 
 // Shown instead of the open hero: before a service starts, between services, or once the
@@ -50,10 +49,7 @@ const isToday = computed(() => !!props.service && isSameShopDay(props.service.st
                     <p class="mt-3 text-sm text-muted-foreground">{{ $t('closed.checkBack') }}</p>
                 </template>
 
-                <!-- Push first: it's how most customers hear we've opened. Texts cover everyone
-                     else (and render alone where push can't work). -->
-                <div class="mt-8 flex flex-col gap-6 border-t border-border pt-6">
-                    <PushOptIn />
+                <div class="mt-8 border-t border-border pt-6">
                     <PhoneSubscribeForm />
                 </div>
             </CardContent>

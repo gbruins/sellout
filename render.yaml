@@ -126,18 +126,6 @@ services:
         sync: false
       - key: TWILIO_INBOUND_URL
         sync: false
-      # Web Push "we're open" alerts to the storefront PWA (POST /services/notify sends them
-      # alongside the texts). One key pair for every tenant: generate it once with
-      # `npm run make-vapid-keys` and never rotate it casually, since every saved browser
-      # subscription is tied to the public key. Without these, GET /push/public-key is 503
-      # and the storefront hides the notifications button.
-      - key: VAPID_PUBLIC_KEY
-        sync: false
-      - key: VAPID_PRIVATE_KEY
-        sync: false
-      # A contact the push services can reach about this sender: mailto:… or an https URL
-      - key: VAPID_SUBJECT
-        sync: false
 
   - type: web
     name: sellout-storefront
