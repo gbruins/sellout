@@ -6,6 +6,7 @@ import { useTextAlertsStore } from '@/stores/textAlerts'
 import { useServiceStore } from '@/stores/service'
 import { Button } from '@/components/ui/button'
 import SmsPolicyLinks from './SmsPolicyLinks.vue'
+import SmsStartHint from './SmsStartHint.vue'
 
 // One tap on the order page: "text me when you open next time", using the phone from checkout.
 // The phone never reaches the browser; the server only returns its last four digits.
@@ -26,11 +27,17 @@ function signUp() {
 
 <template>
     <div class="mx-auto mt-8 max-w-sm rounded-lg border border-border bg-card p-4" data-test="order-text-opt-in" v-if="visible">
-        <p v-if="store.signedUp" role="status" data-test="order-text-success" class="text-sm text-foreground">
-            {{ store.phoneLast4 ? $t('textAlerts.orderSuccess', { last4: store.phoneLast4 }) : $t('textAlerts.orderPending') }}
-        </p>
+        <template v-if="store.signedUp">
+            <p role="status" data-test="order-text-success" class="text-sm text-foreground">
+                {{ store.phoneLast4 ? $t('textAlerts.orderSuccess', { last4: store.phoneLast4 }) : $t('textAlerts.orderPending') }}
+            </p>
+            <SmsStartHint />
+        </template>
         <p v-else-if="existing === 'active'" data-test="order-text-active" class="text-sm text-foreground">{{ $t('textAlerts.orderActive') }}</p>
-        <p v-else-if="existing === 'pending'" data-test="order-text-pending" class="text-sm text-foreground">{{ $t('textAlerts.orderPending') }}</p>
+        <template v-else-if="existing === 'pending'">
+            <p data-test="order-text-pending" class="text-sm text-foreground">{{ $t('textAlerts.orderPending') }}</p>
+            <SmsStartHint />
+        </template>
 
         <template v-else>
             <p class="mb-3 text-sm font-medium text-foreground">{{ $t('textAlerts.orderPrompt') }}</p>

@@ -6,6 +6,7 @@ import { useServiceStore } from '@/stores/service'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import SmsPolicyLinks from './SmsPolicyLinks.vue'
+import SmsStartHint from './SmsStartHint.vue'
 
 // "Text me when you open". Hidden when the server can't send texts, unless `alwaysShow` (the /sms
 // page, which must show the flow even then: there it renders disabled with a "starting soon" note).
@@ -43,9 +44,10 @@ async function onSubmit() {
 
 <template>
     <template v-if="enabled || props.alwaysShow">
-        <p v-if="store.signedUp" role="status" data-test="text-alerts-success" class="text-sm text-foreground">
-            {{ $t('textAlerts.success') }}
-        </p>
+        <div v-if="store.signedUp">
+            <p role="status" data-test="text-alerts-success" class="text-sm text-foreground">{{ $t('textAlerts.success') }}</p>
+            <SmsStartHint />
+        </div>
 
         <div v-else>
             <p class="mb-3 text-sm text-muted-foreground">{{ $t('textAlerts.prompt') }}</p>
