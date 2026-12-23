@@ -1,16 +1,13 @@
-// public/sw.js receives push notifications. Registering it on every load (main.ts) lets the
-// browser pick up a changed worker; the push store reuses the same registration.
-let registration: Promise<ServiceWorkerRegistration> | null = null
-
-export function registerServiceWorker(): Promise<ServiceWorkerRegistration> | null {
+// The storefront has no service worker. One used to receive Web Push opening alerts (now texts
+// only), so browsers that turned those on still have it registered: unregister it on load, which
+// also drops its push subscription. Safe to delete once old installs have had time to visit
+// (spring 2027).
+export function unregisterServiceWorkers(): void {
     if(typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-        return null
+        return
     }
 
-    registration ??= navigator.serviceWorker.register('/sw.js', { scope: '/' })
-
-    // Not worth surfacing: without a worker the push button simply reports the failure itself
-    registration.catch(() => { registration = null })
-
-    return registration
+    navigator.serviceWorker.getRegistrations()
+        .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+        .catch(() => {})
 }
