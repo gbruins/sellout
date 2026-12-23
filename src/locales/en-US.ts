@@ -208,6 +208,7 @@ export default {
         submitting: 'Signing up…',
         consent: 'By signing up you agree to get a text when we open for orders. Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help.',
         success: 'Almost done! Check your texts and reply YES to confirm.',
+        noText: 'No text after a minute? Text START to {number} instead.',
         invalid: 'Enter a valid US mobile number.',
         tooMany: 'Too many signups from here. Please try again later.',
         failed: 'Something went wrong. Please try again.',

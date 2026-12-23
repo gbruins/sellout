@@ -7,11 +7,12 @@ import { useServiceStore } from '@/stores/service'
 
 type Signup = (phone: string, consentText: string) => Promise<unknown>
 
-const mountCard = (signup: Signup, props: Record<string, unknown> = {}, smsAlerts = true) => {
+const mountCard = (signup: Signup, props: Record<string, unknown> = {}, smsAlerts = true, smsNumber: string | null = null) => {
     stubApi({ textAlerts: { signup } })
     const pinia = createPinia()
     setActivePinia(pinia)
     useServiceStore().smsAlerts = smsAlerts
+    useServiceStore().smsNumber = smsNumber
     return mount(ServiceClosedCard, {
         props: { service: null, ...props },
         global: { plugins: [pinia] },
@@ -34,6 +35,23 @@ describe('ServiceClosedCard text signup', () => {
         expect(signup).toHaveBeenCalledWith('(555) 555-0123', expect.stringContaining('Reply STOP'))
         expect(wrapper.get('[data-test="text-alerts-success"]').text()).toContain('reply YES')
         expect(wrapper.find('[data-test="text-alerts-phone"]').exists()).toBe(false)
+    })
+
+    it('says to text START when no text comes, linking the number to text', async () => {
+        const wrapper = mountCard(vi.fn<Signup>().mockResolvedValue({ status: 'check_texts' }), {}, true, '+15304604662')
+        expect(wrapper.find('[data-test="sms-start-hint"]').exists()).toBe(false)
+
+        await submit(wrapper, '(555) 555-0123')
+
+        const hint = wrapper.get('[data-test="sms-start-hint"]')
+        expect(hint.text()).toBe('No text after a minute? Text START to (530) 460-4662 instead.')
+        expect(hint.get('a').attributes('href')).toBe('sms:+15304604662')
+    })
+
+    it('leaves the START hint out when the server gives no number', async () => {
+        const wrapper = mountCard(vi.fn<Signup>().mockResolvedValue({ status: 'check_texts' }))
+        await submit(wrapper, '(555) 555-0123')
+        expect(wrapper.find('[data-test="sms-start-hint"]').exists()).toBe(false)
     })
 
     it('rejects a number that is not a US phone without calling the API', async () => {

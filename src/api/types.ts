@@ -65,6 +65,8 @@ export interface ServiceState {
     most_claimed_product_id?: string | null
     // Whether "text me when you open" can be offered (the server has texting set up)
     sms_alerts?: boolean
+    // The number customers text START to (E.164), when texting is on
+    sms_number?: string | null
 }
 
 // One row of the "Fastest sellouts" leaderboard (GET /services/sellouts)
