@@ -175,11 +175,11 @@ export default {
         steps: {
             notify: {
                 title: 'Get the heads-up',
-                body: "We only open for short windows, not every day. Subscribe above and we'll email you when orders open.",
+                body: "We only open for short windows, not every day. Sign up above and we'll text you when orders open.",
             },
             notifyScheduled: {
                 title: 'Get the heads-up',
-                body: "We only open for short windows. Subscribe above and we'll email you when this one starts.",
+                body: "We only open for short windows. Sign up above and we'll text you when this one starts.",
             },
             order: {
                 title: 'Order and pay online',
