@@ -91,6 +91,36 @@ describe('CartView', () => {
         expect(wrapper.find('[data-test=closed-reason]').text()).toContain(text)
     })
 
+    it.each(['sold_out', 'upcoming', 'none'])('does not say %s to a visitor who is already paying', async (status) => {
+        const wrapper = await mountView({
+            get: async () => ({ data: cartData({ checkout_in_progress: true }) }),
+            checkout: async () => ({ data: { client_secret: 'cs_test_x_secret_y' } }),
+        }, status)
+        await flushPromises()
+        expect(wrapper.find('[data-test=closed-reason]').exists()).toBe(false)
+        expect(wrapper.find('[data-test=locked]').exists()).toBe(true)
+    })
+
+    it('does not flash "sold out" when starting payment claims the last pizzas', async () => {
+        let locked = false
+        let release: () => void = () => {}
+        const wrapper = await mountView({
+            get: async () => ({ data: cartData({ checkout_in_progress: locked }) }),
+            checkout: () => new Promise((r) => { release = () => { locked = true; r({ data: { client_secret: 's' } }) } }),
+        })
+        await flushPromises()
+        await wrapper.find('[data-test=pay]').trigger('click')
+        await flushPromises()
+        // The live status reports the hold while the payment form is still opening
+        useServiceStore().status = 'sold_out'
+        await flushPromises()
+        expect(wrapper.find('[data-test=closed-reason]').exists()).toBe(false)
+        release()
+        await flushPromises()
+        expect(wrapper.find('[data-test=locked]').exists()).toBe(true)
+        expect(wrapper.find('[data-test=closed-reason]').exists()).toBe(false)
+    })
+
     it('offers Retry on a network error and keeps the cart', async () => {
         let fail = false
         const wrapper = await mountView({ get: async () => { if(fail) throw new Error('network'); return { data: cartData() } } })

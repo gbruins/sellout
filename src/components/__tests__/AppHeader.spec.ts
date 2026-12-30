@@ -21,7 +21,7 @@ function mountHeader(name: string | undefined, status: ServiceStatus | null, ite
     return {
         cart: wrapper.find('[data-test="cart-indicator"]').exists(),
         pickup: wrapper.find('[data-test="pickup-info"]').exists(),
-        badge: wrapper.get('[data-test="store-badge"]').text(),
+        badge: wrapper.find('[data-test="store-badge"]').exists() ? wrapper.get('[data-test="store-badge"]').text() : null,
     }
 }
 
@@ -49,6 +49,11 @@ describe('AppHeader', () => {
     it('shows neither until the route and the service are known', () => {
         expect(mountHeader(undefined, 'open')).toMatchObject({ cart: false, pickup: false })
         expect(mountHeader('home', null)).toMatchObject({ cart: false, pickup: false })
+    })
+
+    it.each(['cart', 'order-complete'])('shows no store status on the %s page', (name) => {
+        expect(mountHeader(name, 'open', 2).badge).toBeNull()
+        expect(mountHeader(name, 'sold_out', 2).badge).toBeNull()
     })
 
     it.each([['open', 'Live'], ['sold_out', 'Sold out'], ['upcoming', 'Closed'], [null, 'Checking…']] as const)('labels the %s status "%s"', (status, label) => {

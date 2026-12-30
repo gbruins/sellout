@@ -26,8 +26,11 @@ onMounted(async () => {
 const { pizzaCount } = useOrderLimits()
 
 // Paying needs an open shop, and pizzas left when the order has pizzas (other items can still
-// be ordered once the pizzas sell out — the server allows that too)
+// be ordered once the pizzas sell out — the server allows that too).
+// Starting payment holds this order's pizzas, and that hold may be what sold the shop out, so
+// neither applies once paying. The hold is live before `locked` is, hence the `busy` check.
 const closedReason = computed(() => {
+    if(cart.locked || cart.busy === 'pay') return null
     if(service.status === 'sold_out' && pizzaCount.value > 0) return 'errors.soldOut'
     if(service.status === 'upcoming' || service.status === 'none') return 'errors.notOpen'
     return null
