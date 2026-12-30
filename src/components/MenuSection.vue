@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { MenuProduct } from '@/api'
 import { isLimited, type MenuSection } from '@/utils/menuSections'
 import { Badge } from '@/components/ui/badge'
@@ -26,6 +27,13 @@ const props = defineProps<{
 const emit = defineEmits<{ order: [product: MenuProduct] }>()
 
 const headingId = `menu-section-${props.section.key}`
+
+// Full rows on wide screens: 3 across for 3 products, 4 across for 4 (from xl, where four fit)
+const columns = computed(() => {
+    const n = props.section.products.length
+    if(n === 2) return ''
+    return n === 4 || n > 6 ? 'xl:grid-cols-4' : 'lg:grid-cols-3'
+})
 </script>
 
 <template>
@@ -39,7 +47,7 @@ const headingId = `menu-section-${props.section.key}`
             </Badge>
         </div>
 
-        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2" :class="columns">
             <li v-for="product in section.products" :key="product.id">
                 <MenuItemCard
                     :product="product"

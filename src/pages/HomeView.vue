@@ -55,26 +55,24 @@ async function onOrder(product: MenuProduct, qty: number) {
 
         <!-- Open, last call and sold out share one layout; the hero shows which it is -->
         <template v-if="phase">
-            <div class="mt-2 flex flex-wrap items-start gap-6">
-                <ServiceHero />
-                <FastestSellouts />
+            <div class="mt-2 flex items-center gap-8">
+                <ServiceHero class="flex-1" />
+                <OrderPanel class="w-[400px] shrink-0 max-lg:hidden xl:w-[432px]" />
             </div>
 
-            <div class="mt-8 flex flex-wrap items-start gap-6">
-                <div class="min-w-0 flex-[999_1_560px]">
-                    <PizzaList
-                        :menu="service.menu"
-                        :disabled="!!cart.busy"
-                        :adding-id="addingId"
-                        :max-per-order="service.service?.max_per_order"
-                        :sold-out="phase === 'soldOut'"
-                        :pizza-full="pizzaFull"
-                        :highlight-id="service.mostClaimedProductId"
-                        @order="onOrder"
-                    />
-                </div>
-                <OrderPanel class="sticky top-6 flex-[1_1_300px] max-lg:hidden" />
-            </div>
+            <PizzaList
+                class="mt-7 lg:mt-8"
+                :menu="service.menu"
+                :disabled="!!cart.busy"
+                :adding-id="addingId"
+                :max-per-order="service.service?.max_per_order"
+                :sold-out="phase === 'soldOut'"
+                :pizza-full="pizzaFull"
+                :highlight-id="service.mostClaimedProductId"
+                @order="onOrder"
+            />
+
+            <FastestSellouts class="mt-10 lg:mt-14" />
 
             <MobileOrderBar />
         </template>

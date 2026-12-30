@@ -1,8 +1,23 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useServiceStore } from '@/stores/service'
+import { useServicePhase } from '@/composables/useServicePhase'
 import StoreOpenBadge from './StoreOpenBadge.vue'
 import CartIndicator from './CartIndicator.vue'
+import PickupInfo from './PickupInfo.vue'
 import logoUrl from '@/assets/sp-logo-white.svg'
+
+const route = useRoute()
+const service = useServiceStore()
+const { phase } = useServicePhase()
+
+const isHome = computed(() => route.name === 'home')
+// While a service runs, the home page has its own "Your order" (the panel, or the phone bar),
+// so the header doesn't repeat it and shows where to pick up instead
+const homeHasOrder = computed(() => isHome.value && phase.value !== null)
+// Nothing until the route and, on the home page, the service are known, so the button never flashes
+const showCart = computed(() => !!route.name && !homeHasOrder.value && !(isHome.value && service.status === null && !service.error))
 </script>
 
 <template>
@@ -15,7 +30,8 @@ import logoUrl from '@/assets/sp-logo-white.svg'
                 <StoreOpenBadge />
             </div>
 
-            <CartIndicator />
+            <PickupInfo v-if="homeHasOrder" inline class="max-lg:hidden" />
+            <CartIndicator v-else-if="showCart" />
         </div>
     </header>
 </template>

@@ -30,6 +30,14 @@ describe('PickupInfo', () => {
         expect(directions(wrapper)).toContain('1 Oven Way, Portland, OR 97201')
     })
 
+    it('fits on one line when inline, with directions and the phone number', () => {
+        useServiceStore().shop = { ...shop, phone: '555-0100' }
+        const wrapper = mount(PickupInfo, { props: { inline: true } })
+        expect(wrapper.get('address').text()).toBe('1 Oven Way, Portland')
+        expect(directions(wrapper)).toContain('1 Oven Way, Portland, OR 97201')
+        expect(wrapper.find('a[href="tel:555-0100"]').exists()).toBe(true)
+    })
+
     it('renders nothing until the shop has an address', () => {
         useServiceStore().shop = { ...shop, address_line1: null }
         expect(mount(PickupInfo).find('[data-test="pickup-info"]').exists()).toBe(false)

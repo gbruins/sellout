@@ -6,6 +6,8 @@ import { stubApi } from '@/test/stubApi'
 
 vi.mock('@/plugins/serviceRealtime', () => ({ getServiceRealtimeClient: () => ({ removeChannel: vi.fn<(...args: never[]) => unknown>() }), setServiceRealtimeToken: vi.fn<(token: string | null) => void>() }))
 
+vi.mock('vue-router', () => ({ useRoute: () => ({ name: 'about' }), RouterLink: { template: '<a><slot /></a>' } }))
+
 const mountLayout = () => {
     const getNext = vi.fn<(...args: never[]) => Promise<unknown>>(async () => ({ status: 'open', server_now: new Date().toISOString(), timezone: null, service: null, next_service: null, remaining: 5 }))
     stubApi({

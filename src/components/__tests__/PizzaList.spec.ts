@@ -44,14 +44,6 @@ describe('PizzaList', () => {
         expect(wrapper.findAll('[data-test="order"]').every((b) => b.attributes('disabled') !== undefined)).toBe(true)
     })
 
-    it('tells visitors the per-order cap up front, and says nothing when it is unknown', () => {
-        const wrapper = mount(PizzaList, { props: { menu, maxPerOrder: 4, remaining: 20 } })
-        expect(wrapper.text()).toContain('Max 4 pizzas per order')
-        expect(mount(PizzaList, { props: { menu, maxPerOrder: 1 } }).text()).toContain('Max 1 pizza per order')
-
-        expect(mount(PizzaList, { props: { menu } }).text()).not.toContain('per order')
-    })
-
     describe('only pizzas (limited products) are capped', () => {
         const mixed = {
             ...menu,
@@ -87,12 +79,6 @@ describe('PizzaList', () => {
             const wrapper = mount(PizzaList, { props: { menu, pizzaFull: true } })
 
             expect(wrapper.findAll('[data-test="order"]').every((b) => b.attributes('disabled') !== undefined)).toBe(true)
-        })
-
-        it('hides the per-order note when no product on the menu is limited', () => {
-            const drinksOnly = { ...menu, products: [mixed.products[1]!] }
-
-            expect(mount(PizzaList, { props: { menu: drinksOnly, maxPerOrder: 2 } }).text()).not.toContain('per order')
         })
     })
 
@@ -148,8 +134,14 @@ describe('PizzaList', () => {
             expect(wrapper.find('[data-test="section-title"]').exists()).toBe(false)
             expect(wrapper.findAll('h3').map((h) => h.text())).toEqual(['Margherita', 'Pepperoni'])
             expect(wrapper.get('section').attributes('aria-label')).toBe('Menu')
-            expect(wrapper.text()).toContain('Max 4 pizzas per order')
+            // "Your order" states the cap, so a plain list doesn't repeat it
+            expect(wrapper.find('[data-test="max-per-order"]').exists()).toBe(false)
         })
+    })
+
+    it.each([[1, 'lg:grid-cols-3'], [3, 'lg:grid-cols-3'], [4, 'xl:grid-cols-4'], [5, 'lg:grid-cols-3'], [8, 'xl:grid-cols-4']])('lays %i products out in full-width rows', (n, columns) => {
+        const products = Array.from({ length: n }, (_, i) => ({ ...menu.products[0]!, id: `p${i}` }))
+        expect(mount(PizzaList, { props: { menu: { ...menu, products } } }).get('ul').classes()).toContain(columns)
     })
 
     it('names the product on each add button for screen readers', () => {

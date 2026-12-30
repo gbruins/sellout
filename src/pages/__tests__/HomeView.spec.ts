@@ -53,19 +53,16 @@ describe('HomeView', () => {
     it('shows the live view with pizzas remaining and the closing time when open', async () => {
         const wrapper = await mountHome(async () => ({ ...base, status: 'open', service: win, remaining: 41, menu: null }))
         expect(wrapper.get('[data-test="remaining-countdown"] [role="status"]').text()).toBe('41 pizzas remaining')
-        expect(wrapper.get('[data-test="hero-status"]').text()).toBe('Open now')
         expect(wrapper.get('#hero-title').text()).toBe('Accepting orders')
         expect(wrapper.get('[data-test="hero-subline"]').text()).toBe('Open until 7:00 PM, or until we sell out.')
         // One ring segment per pizza in the batch, 41 of them lit
         expect(wrapper.get('[data-test="segmented-ring"]').attributes('data-lit')).toBe('41')
         expect(wrapper.text()).toContain('of 60 left')
-        expect(wrapper.get('[data-test="steps"]').text()).toContain('Claim up to 4')
     })
 
     it('switches to last call when 3 or fewer pizzas are left', async () => {
         const wrapper = await mountHome(async () => ({ ...base, status: 'open', service: win, remaining: 3, menu: null }))
         expect(wrapper.get('[data-test="remaining-countdown"]').attributes('data-phase')).toBe('lastCall')
-        expect(wrapper.get('[data-test="hero-status"]').text()).toBe('Last call')
         expect(wrapper.get('#hero-title').text()).toBe('Last call')
         expect(wrapper.get('[data-test="hero-subline"]').text()).toBe('Only 3 left. Open until 7:00 PM, or until we sell out.')
         expect(wrapper.get('[data-test="segmented-ring"]').attributes('data-tone')).toBe('urgent')
@@ -109,13 +106,12 @@ describe('HomeView', () => {
     it('shows sold out with the next service time, without the "accepting orders" hero', async () => {
         const next = { ...win, id: 'n', start_at: '2026-10-24T19:00:00.000Z', end_at: '2026-10-25T02:00:00.000Z', notes: null }
         const wrapper = await mountHome(async () => ({ ...base, status: 'sold_out', service: win, remaining: 0, menu: null, next_service: next, sms_alerts: true }))
-        expect(wrapper.get('[data-test="hero-status"]').text()).toBe('Sold out')
         expect(wrapper.get('#hero-title').text()).toBe('Sold out')
         expect(wrapper.text()).not.toContain('Accepting orders')
         expect(wrapper.get('[data-test="hero-subline"]').text()).toBe('Every pizza is claimed for tonight. Next drop: Saturday, October 24, 12:00 PM – 7:00 PM PDT.')
-        // The muted ring offers the opening alert
+        // The ring is muted and the hero offers the opening alert
         expect(wrapper.get('[data-test="segmented-ring"]').attributes('data-tone')).toBe('muted')
-        expect(wrapper.find('[data-test="remaining-countdown"] [data-test="text-alerts-phone"]').exists()).toBe(true)
+        expect(wrapper.find('[data-test="service-hero"] [data-test="text-alerts-phone"]').exists()).toBe(true)
     })
 
     it('shows tonight\'s final sell-out time once every pizza is paid for', async () => {

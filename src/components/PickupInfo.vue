@@ -7,7 +7,8 @@ import { useServiceStore } from '@/stores/service'
 // nothing until an address exists.
 // `compact` drops the state and zip: customers of a local shop know where it is, and the
 // street and city are enough to recognise it. The directions link always uses the full address.
-const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
+// `inline` is the compact address as one plain line, for the header and the hero.
+const props = withDefaults(defineProps<{ compact?: boolean, inline?: boolean }>(), { compact: false, inline: false })
 
 const service = useServiceStore()
 
@@ -24,7 +25,7 @@ const addressLines = (full: boolean) => {
     return [shop.address_line1, shop.address_line2, locality].filter((line): line is string => !!line)
 }
 
-const lines = computed(() => addressLines(!props.compact))
+const lines = computed(() => addressLines(!props.compact && !props.inline))
 
 const directionsUrl = computed(() =>
     `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addressLines(true).join(', '))}`)
@@ -33,7 +34,16 @@ const phone = computed(() => service.shop?.phone ?? null)
 </script>
 
 <template>
-    <div v-if="lines.length" data-test="pickup-info" class="flex items-start gap-3 text-sm leading-relaxed">
+    <div v-if="lines.length && inline" data-test="pickup-info" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+        <div class="flex items-center gap-2">
+            <MapPinIcon class="size-[18px] shrink-0 text-primary" aria-hidden="true" />
+            <span>{{ $t('pickup.heading') }}</span>
+            <address class="not-italic">{{ lines.join(', ') }}</address>
+        </div>
+        <a :href="directionsUrl" target="_blank" rel="noopener" class="font-bold text-primary underline-offset-4 hover:underline">{{ $t('pickup.directions') }}</a>
+        <a v-if="phone" :href="`tel:${phone}`" class="font-bold text-primary underline-offset-4 hover:underline">{{ $t('pickup.call', { phone }) }}</a>
+    </div>
+    <div v-else-if="lines.length" data-test="pickup-info" class="flex items-start gap-3 text-sm leading-relaxed">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/7 text-primary" aria-hidden="true">
             <MapPinIcon class="size-5" />
         </span>

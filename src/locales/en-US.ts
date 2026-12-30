@@ -37,9 +37,7 @@ export default {
     },
 
     status: {
-        open: 'Open now',
         live: 'Live',
-        lastCall: 'Last call',
         soldOut: 'Sold out',
         closed: 'Closed',
         checking: 'Checking…',
@@ -61,7 +59,6 @@ export default {
             lastCall: 'call',
             soldOut: 'out',
         },
-        closesAt: 'Closes {time}',
         openUntil: 'Open until {time}, or until we sell out.',
         lastCallUntil: 'Only {n} left. Open until {time}, or until we sell out.',
         soldOut: 'Every pizza is claimed for tonight.',
@@ -69,24 +66,10 @@ export default {
     },
 
     countdown: {
-        heading: "Tonight's batch",
         ofTotal: 'of {n} left',
         allClaimed: 'all claimed',
         remainingSr: '{n} pizza remaining | {n} pizzas remaining',
         soldOutSr: 'Sold out',
-        label: {
-            open: 'Order now to reserve yours',
-            lastCall: 'Almost gone!',
-            soldOut: 'Sold out for tonight',
-        },
-    },
-
-    steps: {
-        label: 'How tonight works',
-        claim: 'Claim up to {n}',
-        claimAny: 'Claim yours',
-        pay: 'Pay online',
-        grab: 'Grab it hot',
     },
 
     sellouts: {
@@ -137,13 +120,12 @@ export default {
     yourOrder: {
         title: 'Your order',
         label: 'Your order, no items | Your order, {n} item | Your order, {n} items',
-        pizza: 'Pizza',
+        progress: 'Your order: {n} of {max}',
         upTo: 'Up to {n} per order',
-        other: 'Other items',
-        qty: '×{n}',
+        otherItems: '+ {n} other item | + {n} other item | + {n} other items',
         removeOne: 'Remove one {title}',
         slots: '{n} of {max} pizzas in your order',
-        empty: 'No pizza yet. Add one before they are gone.',
+        empty: 'Add a pizza to get started',
         emptySoldOut: 'Pizza is sold out for tonight.',
         checkout: 'Checkout',
     },
