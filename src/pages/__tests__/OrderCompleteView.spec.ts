@@ -50,7 +50,7 @@ describe('OrderCompleteView', () => {
 
         expect(confirm).not.toHaveBeenCalled()
         expect(wrapper.text()).toContain("We couldn't find that order")
-        expect(wrapper.text()).not.toContain('payment was received')
+        expect(wrapper.text()).not.toContain('Thank you for your order')
     })
 
     it('shows the pickup code, order contents and receipt email, then forgets the closed cart', async () => {
@@ -60,6 +60,7 @@ describe('OrderCompleteView', () => {
 
         expect(confirm).toHaveBeenCalledWith('cs_test_1')
         expect(wrapper.get('[data-test="pickup-code"]').text()).toBe('142')
+        expect(wrapper.get('[data-test="pickup-ticket"]').text()).toContain('Show this code at pickup')
         expect(wrapper.get('[data-test="order-items"]').text()).toContain('2 × Margherita')
         expect(wrapper.get('[data-test="order-total"]').text()).toBe('47.96')
         expect(wrapper.text()).toContain('jane@example.com')
@@ -94,7 +95,7 @@ describe('OrderCompleteView', () => {
 
         await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS + POLL_INTERVAL_MS)
         expect(wrapper.text()).toContain('Still confirming your payment')
-        expect(wrapper.text()).not.toContain('payment was received')
+        expect(wrapper.text()).not.toContain('Thank you for your order')
 
         paid = true
         await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)

@@ -5,6 +5,7 @@ import { useOrderConfirmation } from '@/composables/useOrderConfirmation'
 import { usePrice } from '@/composables/usePrice'
 import OrderEta from '@/components/OrderEta.vue'
 import OrderTextOptIn from '@/components/OrderTextOptIn.vue'
+import PickupCodeTicket from '@/components/PickupCodeTicket.vue'
 import PickupInfo from '@/components/PickupInfo.vue'
 import { Button } from '@/components/ui/button'
 
@@ -20,11 +21,7 @@ const { formatPrice } = usePrice()
     <section class="mx-auto w-full max-w-2xl px-4 py-16 text-center">
         <template v-if="state === 'complete' && order">
             <h1 class="font-heading text-3xl font-semibold text-foreground sm:text-4xl">{{ $t('order.thanks') }}</h1>
-            <p class="mt-3 text-muted-foreground">{{ $t('order.paid') }}</p>
-
-            <p class="mt-8 text-sm font-medium uppercase tracking-wide text-muted-foreground">{{ $t('order.codeLabel') }}</p>
-            <p data-test="pickup-code" class="mt-2 font-heading text-7xl font-extrabold tracking-widest text-primary sm:text-8xl">{{ order.pickup_code }}</p>
-            <p class="mt-3 text-muted-foreground">{{ $t('order.codeHint') }}</p>
+            <PickupCodeTicket :code="order.pickup_code" />
             <OrderEta :kitchen-status="order.kitchen_status" :orders-ahead="order.orders_ahead" :wait-minutes="order.wait_minutes" />
             <p v-if="order.has_phone" data-test="ready-text" class="mt-6 flex items-center justify-center gap-2 font-medium text-foreground">
                 <MessageSquareIcon class="size-5 shrink-0" aria-hidden="true" />

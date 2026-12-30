@@ -37,6 +37,10 @@ describe('AppHeader', () => {
         expect(mountHeader('leaderboard', 'open')).toMatchObject({ cart: true, pickup: false })
     })
 
+    it.each(['cart', 'order-complete'])('hides the order button on the %s page', (name) => {
+        expect(mountHeader(name, 'open', 2)).toMatchObject({ cart: false, pickup: false })
+    })
+
     it('keeps the way back to a non-empty order when the home page is closed', () => {
         expect(mountHeader('home', 'upcoming', 1)).toMatchObject({ cart: true, pickup: false })
         expect(mountHeader('home', 'upcoming', 0)).toMatchObject({ cart: false, pickup: false })
