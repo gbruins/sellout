@@ -10,9 +10,8 @@ import SmsStartHint from './SmsStartHint.vue'
 
 // "Text me when you open". Hidden when the server can't send texts, unless `alwaysShow` (the /sms
 // page, which must show the flow even then: there it renders disabled with a "starting soon" note).
-// `inline` puts the field and button side by side from sm up; `stacked` keeps them in a column
-// (the narrow countdown panel)
-const props = withDefaults(defineProps<{ layout?: 'inline' | 'stacked', alwaysShow?: boolean }>(), { layout: 'inline', alwaysShow: false })
+// Centered by default; `align="start"` lines it up with left-aligned text (the sold-out hero)
+const props = withDefaults(defineProps<{ align?: 'center' | 'start', alwaysShow?: boolean }>(), { align: 'center', alwaysShow: false })
 
 const { t } = useI18n()
 const serviceStore = useServiceStore()
@@ -52,7 +51,7 @@ async function onSubmit() {
         <div v-else>
             <p class="mb-3 text-sm text-muted-foreground">{{ $t('textAlerts.prompt') }}</p>
 
-            <form class="mx-auto flex max-w-sm flex-col gap-2" :class="{ 'sm:flex-row': layout === 'inline' }" novalidate @submit.prevent="onSubmit">
+            <form class="flex max-w-sm flex-col gap-2 sm:flex-row" :class="{ 'mx-auto': align === 'center' }" novalidate @submit.prevent="onSubmit">
                 <Label for="text-alerts-phone" class="sr-only">{{ $t('textAlerts.phoneLabel') }}</Label>
                 <input
                     id="text-alerts-phone"
@@ -82,7 +81,7 @@ async function onSubmit() {
                 {{ $t(`textAlerts.${invalid ? 'invalid' : store.error}`) }}
             </p>
             <p v-if="!enabled" data-test="text-alerts-coming-soon" class="mt-2 text-sm text-muted-foreground">{{ $t('textAlerts.comingSoon') }}</p>
-            <p id="text-alerts-consent" data-test="text-alerts-consent" class="mx-auto mt-3 max-w-sm text-xs text-muted-foreground">
+            <p id="text-alerts-consent" data-test="text-alerts-consent" class="mt-3 max-w-sm text-xs text-muted-foreground" :class="{ 'mx-auto': align === 'center' }">
                 {{ $t('textAlerts.consent') }} <SmsPolicyLinks />
             </p>
         </div>

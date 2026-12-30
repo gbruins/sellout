@@ -8,12 +8,12 @@ export const LAST_CALL_THRESHOLD = 3
 // The three moods of an ordering service. Null when no service is running (upcoming or none).
 export type ServicePhase = 'open' | 'lastCall' | 'soldOut'
 
-// How each phase is painted: the countdown ring's tone and the status pill's Badge variant
+// How each phase is painted: the countdown ring's tone
 export const PHASE_STYLE = {
-    open: { ring: 'open', badge: 'success' },
-    lastCall: { ring: 'urgent', badge: 'urgent' },
-    soldOut: { ring: 'muted', badge: 'subtle' },
-} as const satisfies Record<ServicePhase, { ring: 'open' | 'urgent' | 'muted', badge: 'success' | 'urgent' | 'subtle' }>
+    open: { ring: 'open' },
+    lastCall: { ring: 'urgent' },
+    soldOut: { ring: 'muted' },
+} as const satisfies Record<ServicePhase, { ring: 'open' | 'urgent' | 'muted' }>
 
 export function phaseFor(status: ServiceStatus | null, remaining: number): ServicePhase | null {
     if(status === 'sold_out' || (status === 'open' && remaining <= 0)) return 'soldOut'

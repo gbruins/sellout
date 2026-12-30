@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ClockIcon } from '@lucide/vue'
 import { useServiceStore } from '@/stores/service'
 import { useServicePhase } from '@/composables/useServicePhase'
 import { formatShopRange, formatShopTime } from '@/utils/shopTime'
-import { Badge } from '@/components/ui/badge'
+import PhoneSubscribeForm from './PhoneSubscribeForm.vue'
 import PickupInfo from './PickupInfo.vue'
 import RemainingCountdown from './RemainingCountdown.vue'
-import StepList from './StepList.vue'
 
-// The home page hero for a running service, in all three phases (open, last call, sold out).
-// The countdown sits on the left; status, headline, pickup and the steps on the right.
+// The home page hero for a running service, in all three phases (open, last call, sold out):
+// the countdown ring, the headline and one line of detail, straight on the page background.
+// Kept this short on purpose, so the menu and "Your order" get the attention.
 const service = useServiceStore()
 const { t } = useI18n()
-const { phase, remaining, style } = useServicePhase()
+const { phase, remaining } = useServicePhase()
 
 const closesAt = computed(() => (service.service ? formatShopTime(service.service.end_at, service.timezone) : null))
 
@@ -31,46 +30,30 @@ const subline = computed(() => {
         : t('hero.openUntil', { time: closesAt.value })
 })
 
-const statusKey = { open: 'status.open', lastCall: 'status.lastCall', soldOut: 'status.soldOut' } as const
 const highlightClass = { open: 'text-primary', lastCall: 'text-urgent-soft', soldOut: 'text-muted-foreground' } as const
-
-const steps = computed(() => {
-    const max = service.service?.max_per_order
-    return [max ? t('steps.claim', { n: max }) : t('steps.claimAny'), t('steps.pay'), t('steps.grab')]
-})
 </script>
 
 <template>
+    <!-- Phones: ring beside the headline, details below both. Wider: details under the headline. -->
     <section
         v-if="phase"
         aria-labelledby="hero-title"
         data-test="service-hero"
-        class="flex min-w-0 flex-[999_1_640px] flex-col gap-6 rounded-[28px] border border-white/9 bg-card p-5 shadow-[0_30px_80px_rgb(5_6_30/0.45)] md:flex-row md:items-center md:gap-8 sm:p-7"
+        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3.5 sm:gap-x-6 xl:gap-x-9"
     >
-        <RemainingCountdown />
+        <RemainingCountdown class="sm:row-span-2" />
 
-        <div class="flex min-w-0 flex-1 flex-col gap-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <Badge :variant="style.badge" data-test="hero-status" class="h-auto gap-2 rounded-lg px-3 py-1.5 text-xs font-bold tracking-wider uppercase">
-                    <span class="size-2 rounded-full bg-current" aria-hidden="true" />
-                    {{ $t(statusKey[phase]) }}
-                </Badge>
-                <span v-if="closesAt && phase !== 'soldOut'" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
-                    <ClockIcon class="size-[15px]" aria-hidden="true" />
-                    {{ $t('hero.closesAt', { time: closesAt }) }}
-                </span>
-            </div>
+        <i18n-t :keypath="`hero.title.${phase}`" tag="h1" id="hero-title" scope="global" class="font-heading text-[clamp(30px,9.7vw,38px)] leading-[1.02] font-extrabold tracking-tight text-heading-soft sm:self-end sm:text-[52px] lg:text-[44px] xl:text-[60px]">
+            <template #highlight><span :class="highlightClass[phase]">{{ $t(`hero.highlight.${phase}`) }}</span></template>
+        </i18n-t>
 
-            <div>
-                <i18n-t :keypath="`hero.title.${phase}`" tag="h1" id="hero-title" scope="global" class="font-heading text-[40px] leading-[1.02] font-extrabold tracking-tight text-heading-soft sm:text-[52px]">
-                    <template #highlight><span :class="highlightClass[phase]">{{ $t(`hero.highlight.${phase}`) }}</span></template>
-                </i18n-t>
-                <p v-if="subline" data-test="hero-subline" class="mt-2.5 text-base leading-relaxed text-foreground/85">{{ subline }}</p>
-            </div>
+        <div class="flex flex-col gap-3 max-sm:col-span-2 sm:self-start">
+            <p v-if="subline" data-test="hero-subline" class="text-base leading-relaxed text-foreground/85 xl:text-lg">{{ subline }}</p>
 
-            <PickupInfo compact />
+            <!-- From lg up the header shows this instead -->
+            <PickupInfo inline class="lg:hidden" />
 
-            <StepList v-if="phase !== 'soldOut'" :steps="steps" :label="$t('steps.label')" />
+            <PhoneSubscribeForm v-if="phase === 'soldOut'" align="start" />
         </div>
     </section>
 </template>

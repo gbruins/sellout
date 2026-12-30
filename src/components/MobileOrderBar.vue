@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ArrowRightIcon } from '@lucide/vue'
 import { useCartStore } from '@/stores/cart'
@@ -9,7 +10,10 @@ import OrderSlots from './OrderSlots.vue'
 // The phone version of "Your order": pinned to the bottom once something is in the order,
 // where the side panel doesn't fit. No price, like the panel.
 const cart = useCartStore()
-const { pizzaCount, maxPerOrder } = useOrderLimits()
+const { pizzaCount, maxPerOrder, otherLines } = useOrderLimits()
+
+// "2 of 4" says it all for an order of pizzas only; with other items, show the total count
+const pizzasOnly = computed(() => !!maxPerOrder.value && !otherLines.value.length)
 </script>
 
 <template>
@@ -23,11 +27,11 @@ const { pizzaCount, maxPerOrder } = useOrderLimits()
             <div class="flex items-center gap-3 rounded-[20px] border border-white/12 bg-[#232a66] py-2.5 pr-2.5 pl-4 shadow-[0_16px_40px_rgb(5_6_30/0.6)]">
                 <div class="flex min-w-0 flex-1 flex-col gap-1.5">
                     <span class="flex items-center gap-2 text-[13px] font-bold">
-                        <span aria-hidden="true">{{ $t('yourOrder.title') }}</span>
+                        <span aria-hidden="true">{{ pizzasOnly ? $t('yourOrder.progress', { n: pizzaCount, max: maxPerOrder }) : $t('yourOrder.title') }}</span>
                         <span class="sr-only">{{ $t('yourOrder.label', cart.count) }}</span>
-                        <CountBadge :count="cart.count" tone="primary" />
+                        <CountBadge v-if="!pizzasOnly" :count="cart.count" tone="primary" />
                     </span>
-                    <OrderSlots v-if="maxPerOrder" :filled="pizzaCount" :max="maxPerOrder" size="sm" />
+                    <OrderSlots v-if="maxPerOrder" :filled="pizzaCount" :max="maxPerOrder" />
                 </div>
                 <RouterLink
                     to="/cart"

@@ -2,12 +2,12 @@
 import { computed } from 'vue'
 import type { MenuProduct, ServiceMenu } from '@/api'
 import { groupMenuProducts } from '@/utils/menuSections'
-import { Badge } from '@/components/ui/badge'
 import MenuSection from './MenuSection.vue'
 
 const props = defineProps<{
     menu: ServiceMenu | null
     disabled?: boolean
+    // Noted on the Pizza heading when the menu has several sections; "Your order" says it too
     maxPerOrder?: number
     // Pizzas are all claimed for tonight: they show "Sold out"; other items stay orderable
     soldOut?: boolean
@@ -26,20 +26,11 @@ const emit = defineEmits<{ order: [product: MenuProduct, qty: number] }>()
 // exactly like a plain list.
 const sections = computed(() => groupMenuProducts(props.menu?.products ?? []))
 const titled = computed(() => sections.value.length > 1)
-
-// With one section the per-order note sits above the cards; otherwise on the Pizza heading
-const headerNote = computed(() => !titled.value && !!props.maxPerOrder && sections.value.some((s) => s.limited))
 </script>
 
 <template>
     <!-- No visible heading (the menu is self-evident), but keep the landmark named for screen readers -->
     <section class="min-w-0" :aria-label="$t('menu.title')">
-        <div v-if="headerNote && maxPerOrder" class="mb-4 flex justify-end">
-            <Badge variant="quiet" data-test="max-per-order" class="h-auto px-3 py-1.5 text-xs font-bold tracking-wider uppercase">
-                {{ $t('menu.maxPerOrder', { n: maxPerOrder }, maxPerOrder) }}
-            </Badge>
-        </div>
-
         <p v-if="!sections.length" data-test="no-menu" class="rounded-2xl border border-border bg-card px-3 py-8 text-center text-sm text-muted-foreground">
             {{ $t('menu.unavailable') }}
         </p>
