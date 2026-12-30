@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue'
 const props = defineProps<{
     src?: string | null
     alt: string
-    variant: 'card' | 'thumb'
+    variant: 'card' | 'thumb' | 'tile'
 }>()
 
 const emit = defineEmits<{ visible: [visible: boolean] }>()
@@ -21,6 +21,8 @@ watch(visible, (value) => emit('visible', value), { immediate: true })
 const classes = {
     card: 'aspect-4/3 w-full object-cover',
     thumb: 'size-14 shrink-0 rounded-sm object-cover',
+    // Fills its (positioned) parent: a spot in the "Your order" panel
+    tile: 'absolute inset-0 size-full rounded-2xl object-cover',
 }
 </script>
 
