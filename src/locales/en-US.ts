@@ -250,9 +250,9 @@ export default {
         confirmingTitle: 'Confirming your order…',
         confirmingBody: 'This only takes a moment.',
         thanks: 'Thank you for your order!',
-        paid: 'Your payment was received.',
         codeLabel: 'Your pickup code',
-        codeHint: 'Give this number to our staff when you arrive.',
+        codeHint: 'Show this code at pickup',
+        codeSave: 'Take a screenshot so you have it when you arrive.',
         readyText: "We'll text you when your order goes in the oven, and again when it's ready.",
         readyEmail: "We'll email you at {email} when your order goes in the oven, and again when it's ready.",
         eta: {

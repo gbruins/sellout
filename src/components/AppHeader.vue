@@ -16,8 +16,11 @@ const isHome = computed(() => route.name === 'home')
 // While a service runs, the home page has its own "Your order" (the panel, or the phone bar),
 // so the header doesn't repeat it and shows where to pick up instead
 const homeHasOrder = computed(() => isHome.value && phase.value !== null)
-// Nothing until the route and, on the home page, the service are known, so the button never flashes
-const showCart = computed(() => !!route.name && !homeHasOrder.value && !(isHome.value && service.status === null && !service.error))
+// The cart page is the order, so a button to it would only distract from checking out. After
+// checkout the cart is empty, and the pickup code should be the only thing in yellow.
+const hidesCart = computed(() => route.name === 'cart' || route.name === 'order-complete')
+// Elsewhere, nothing until the route and, on the home page, the service are known, so the button never flashes
+const showCart = computed(() => !!route.name && !hidesCart.value && !homeHasOrder.value && !(isHome.value && service.status === null && !service.error))
 </script>
 
 <template>
