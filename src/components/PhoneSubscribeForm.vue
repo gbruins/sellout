@@ -10,8 +10,9 @@ import SmsStartHint from './SmsStartHint.vue'
 
 // "Text me when you open". Hidden when the server can't send texts, unless `alwaysShow` (the /sms
 // page, which must show the flow even then: there it renders disabled with a "starting soon" note).
-// Centered by default; `align="start"` lines it up with left-aligned text (the sold-out hero)
-const props = withDefaults(defineProps<{ align?: 'center' | 'start', alwaysShow?: boolean }>(), { align: 'center', alwaysShow: false })
+// Centered by default; `align="start"` lines it up with left-aligned text (the sold-out hero).
+// `prompt: false` drops its own lead-in line, for a parent that gives its own heading (TextAlertsBox)
+const props = withDefaults(defineProps<{ align?: 'center' | 'start', alwaysShow?: boolean, prompt?: boolean }>(), { align: 'center', alwaysShow: false, prompt: true })
 
 const { t } = useI18n()
 const serviceStore = useServiceStore()
@@ -49,7 +50,7 @@ async function onSubmit() {
         </div>
 
         <div v-else>
-            <p class="mb-3 text-sm text-muted-foreground">{{ $t('textAlerts.prompt') }}</p>
+            <p v-if="props.prompt" class="mb-3 text-sm text-muted-foreground">{{ $t('textAlerts.prompt') }}</p>
 
             <form class="flex max-w-sm flex-col gap-2 sm:flex-row" :class="{ 'mx-auto': align === 'center' }" novalidate @submit.prevent="onSubmit">
                 <Label for="text-alerts-phone" class="sr-only">{{ $t('textAlerts.phoneLabel') }}</Label>

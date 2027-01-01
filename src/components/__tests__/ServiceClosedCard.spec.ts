@@ -91,9 +91,18 @@ describe('ServiceClosedCard text signup', () => {
         expect(wrapper.get('[data-test="text-alerts-consent"]').text()).toContain('Msg & data rates may apply')
     })
 
-    it('offers no text signup when the server cannot send texts', () => {
+    it('offers no text signup, and leaves no empty box, when the server cannot send texts', () => {
         const wrapper = mountCard(vi.fn<Signup>(), {}, false)
         expect(wrapper.find('[data-test="text-alerts-phone"]').exists()).toBe(false)
+        expect(wrapper.find('[data-test="text-alerts-box"]').exists()).toBe(false)
+    })
+
+    it('sets the signup off in its own box with a heading, in place of the form\'s own prompt', () => {
+        const box = mountCard(vi.fn<Signup>()).get('[data-test="text-alerts-box"]')
+        expect(box.get('h2').text()).toBe('Get a text when we open')
+        expect(box.text()).toContain('Be first in line for the next batch.')
+        expect(box.text()).not.toContain("Get a text when we're next open.")
+        expect(box.find('[data-test="text-alerts-phone"]').exists()).toBe(true)
     })
 })
 

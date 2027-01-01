@@ -184,6 +184,9 @@ export default {
 
     textAlerts: {
         prompt: "Get a text when we're next open.",
+        // The yellow-outlined signup box on the closed page
+        boxTitle: 'Get a text when we open',
+        boxLead: 'Be first in line for the next batch.',
         phoneLabel: 'Mobile number',
         placeholder: '(555) 555-0123',
         submit: 'Text me',
